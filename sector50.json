@@ -1,0 +1,127 @@
+{
+  "sections": [
+    [
+      {
+        "name": "玻璃玻纤",
+        "changePct": "4.31",
+        "turnoverRate": "3.80",
+        "changePct5d": "0.30",
+        "changePct20d": "4.21",
+        "leadStock": "中材科技(7.48)"
+      },
+      {
+        "name": "通信设备",
+        "changePct": "3.63",
+        "turnoverRate": "5.91",
+        "changePct5d": "5.45",
+        "changePct20d": "2.41",
+        "leadStock": "阿莱德(20.00)"
+      },
+      {
+        "name": "电子化学品Ⅱ",
+        "changePct": "3.44",
+        "turnoverRate": "6.38",
+        "changePct5d": "1.60",
+        "changePct20d": "7.52",
+        "leadStock": "中石科技(20.01)"
+      },
+      {
+        "name": "小金属",
+        "changePct": "3.04",
+        "turnoverRate": "3.99",
+        "changePct5d": "-0.22",
+        "changePct20d": "17.67",
+        "leadStock": "中国稀土(10.00)"
+      },
+      {
+        "name": "非金属材料Ⅱ",
+        "changePct": "3.01",
+        "turnoverRate": "2.75",
+        "changePct5d": "4.23",
+        "changePct20d": "8.57",
+        "leadStock": "金博股份(13.56)"
+      },
+      {
+        "name": "游戏Ⅱ",
+        "changePct": "2.81",
+        "turnoverRate": "3.81",
+        "changePct5d": "1.49",
+        "changePct20d": "9.17",
+        "leadStock": "迅游科技(7.55)"
+      }
+    ],
+    [
+      {
+        "name": "电子布",
+        "changePct": "4.53",
+        "turnoverRate": "5.77",
+        "changePct5d": "2.74",
+        "changePct20d": "10.30",
+        "leadStock": "大豪科技(10.00)"
+      },
+      {
+        "name": "气溶胶检测",
+        "changePct": "3.90",
+        "turnoverRate": "3.74",
+        "changePct5d": "11.45",
+        "changePct20d": "26.39",
+        "leadStock": "蓝盾光电(19.99)"
+      },
+      {
+        "name": "光芯片",
+        "changePct": "3.42",
+        "turnoverRate": "5.30",
+        "changePct5d": "7.85",
+        "changePct20d": "10.49",
+        "leadStock": "亨通光电(10.01)"
+      },
+      {
+        "name": "激光",
+        "changePct": "3.38",
+        "turnoverRate": "5.00",
+        "changePct5d": "4.23",
+        "changePct20d": "11.22",
+        "leadStock": "大恒科技(9.98)"
+      },
+      {
+        "name": "模拟芯片",
+        "changePct": "3.35",
+        "turnoverRate": "2.38",
+        "changePct5d": "4.31",
+        "changePct20d": "10.28",
+        "leadStock": "美芯晟(5.84)"
+      },
+      {
+        "name": "纳米压印",
+        "changePct": "3.29",
+        "turnoverRate": "2.77",
+        "changePct5d": "4.29",
+        "changePct20d": "12.28",
+        "leadStock": "利和兴(7.04)"
+      }
+    ],
+    [
+      {
+        "name": "通信设备",
+        "changePct": "3.63",
+        "mainNetInflow": "1221878.45",
+        "mainNetInflow5d": "1137151.44",
+        "upDownRatio": "63/85"
+      },
+      {
+        "name": "通信服务",
+        "changePct": "2.33",
+        "mainNetInflow": "206214.23",
+        "mainNetInflow5d": "118511.71",
+        "upDownRatio": "25/37"
+      },
+      {
+        "name": "小金属",
+        "changePct": "3.04",
+        "mainNetInflow": "157319.37",
+        "mainNetInflow5d": "-901758.35",
+        "upDownRatio": "25/27"
+      }
+    ]
+  ]
+}

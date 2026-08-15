@@ -1,0 +1,3797 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A股监控面板 - 2026-08-14</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<style>
+  :root {
+    --bg-primary: #0a0e17;
+    --bg-secondary: #111827;
+    --bg-card: #1a2032;
+    --bg-card-hover: #1e2840;
+    --border-color: #2a3548;
+    --text-primary: #e1e7ef;
+    --text-secondary: #8b95a7;
+    --text-muted: #5a6478;
+    --up-color: #ef4444;
+    --down-color: #22c55e;
+    --accent-color: #ffa502;
+    --gold-color: #ffd700;
+    --purple-color: #a855f7;
+    --blue-color: #3b82f6;
+    --cyan-color: #06b6d4;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+    font-size: 14px;
+    min-height: 100vh;
+  }
+  .dashboard {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  /* Header */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px;
+    background: linear-gradient(135deg, #111827 0%, #1a2032 100%);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .header-left h1 {
+    font-size: 24px;
+    font-weight: 700;
+    background: linear-gradient(90deg, #06b6d4, #a855f7);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .header-left .date {
+    color: var(--text-secondary);
+    font-size: 13px;
+    margin-top: 4px;
+  }
+  .header-right {
+    display: flex;
+    gap: 24px;
+  }
+  .header-stat { text-align: center; }
+  .header-stat .label { color: var(--text-muted); font-size: 12px; margin-bottom: 4px; }
+  .header-stat .value { font-size: 20px; font-weight: 700; }
+  .refresh-btn {
+    margin-top: 8px;
+    padding: 6px 16px;
+    background: linear-gradient(135deg, rgba(6,182,212,0.2), rgba(168,85,247,0.2));
+    border: 1px solid rgba(6,182,212,0.4);
+    border-radius: 8px;
+    color: var(--cyan-color);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .refresh-btn:hover {
+    background: linear-gradient(135deg, rgba(6,182,212,0.3), rgba(168,85,247,0.3));
+    border-color: var(--cyan-color);
+    transform: translateY(-1px);
+  }
+  .refresh-btn:active { transform: translateY(0); }
+  .refresh-btn.loading {
+    opacity: 0.6;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+  .refresh-btn .spin {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(6,182,212,0.3);
+    border-top-color: var(--cyan-color);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .refresh-toast {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 12px 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 13px;
+    z-index: 9999;
+    opacity: 0;
+    transform: translateX(100%);
+    transition: all 0.3s;
+  }
+  .refresh-toast.show {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  .refresh-toast.success { border-color: var(--up-color); color: var(--up-color); }
+  .refresh-toast.error { border-color: var(--down-color); color: var(--down-color); }
+  /* Stat Cards */
+  .stat-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 700px) {
+    .stat-cards { grid-template-columns: repeat(2, 1fr); }
+    .header-right { width: 100%; justify-content: space-around; }
+  }
+  .stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: background 0.2s;
+  }
+  .stat-card:hover { background: var(--bg-card-hover); }
+  .stat-card .icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+  }
+  .stat-card .stat-info .stat-label { color: var(--text-secondary); font-size: 13px; margin-bottom: 4px; }
+  .stat-card .stat-info .stat-value { font-size: 22px; font-weight: 700; }
+  /* Panel */
+  .panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .panel-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .panel-header h2 { font-size: 15px; font-weight: 600; }
+  .panel-header .badge {
+    font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 600;
+  }
+  .panel-body { padding: 16px; }
+  .chart-container { width: 100%; height: 300px; }
+  /* Table */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .data-table th {
+    text-align: left;
+    padding: 10px 12px;
+    color: var(--text-muted);
+    font-weight: 500;
+    border-bottom: 1px solid var(--border-color);
+    white-space: nowrap;
+  }
+  .data-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(42, 53, 72, 0.5);
+  }
+  .data-table tr:hover td { background: rgba(255, 255, 255, 0.02); }
+  .data-table .stock-name { color: var(--text-primary); font-weight: 500; }
+  .data-table .stock-code { color: var(--text-muted); font-size: 12px; }
+  .up-text { color: var(--up-color); }
+  .down-text { color: var(--down-color); }
+  .gold-text { color: var(--gold-color); }
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border-color);
+  }
+  .tab {
+    padding: 10px 24px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  .tab.active {
+    color: var(--gold-color);
+    border-bottom-color: var(--gold-color);
+  }
+  .tab:hover { color: var(--text-primary); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  /* Recommendation Cards */
+  .reco-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 900px) {
+    .reco-grid { grid-template-columns: 1fr; }
+  }
+  .reco-card {
+    background: linear-gradient(135deg, #1a2032 0%, #1e2840 100%);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .reco-card .reco-header {
+    padding: 16px 20px;
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid var(--border-color);
+  }
+  .reco-card .reco-rank {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 16px;
+  }
+  .reco-card .reco-name { font-size: 18px; font-weight: 700; }
+  .reco-card .reco-code { color: var(--text-muted); font-size: 13px; }
+  .reco-card .reco-price { text-align: right; }
+  .reco-card .reco-price .price { font-size: 22px; font-weight: 700; }
+  .reco-card .reco-body { padding: 16px 20px; }
+  .reco-card .reco-section { margin-bottom: 12px; }
+  .reco-card .reco-section-title { color: var(--text-muted); font-size: 12px; margin-bottom: 4px; }
+  .reco-card .reco-section-value { font-size: 13px; line-height: 1.6; }
+  .reco-card .reco-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .reco-card .tag { font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 500; }
+  .reco-card .reco-footer {
+    padding: 12px 20px;
+    background: rgba(0, 0, 0, 0.2);
+    border-top: 1px solid var(--border-color);
+  }
+  .reco-card .reco-footer-title { color: var(--accent-color); font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+  .reco-card .reco-footer-text { font-size: 12px; line-height: 1.6; color: var(--text-secondary); }
+  .reco-card .reco-ops {
+    padding: 12px 20px;
+    border-top: 1px solid var(--border-color);
+    background: rgba(255,165,2,0.04);
+  }
+  .reco-card .reco-ops-title { color: var(--accent-color); font-size: 12px; font-weight: 600; margin-bottom: 8px; }
+  .reco-card .reco-ops-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px 16px;
+    font-size: 12px;
+  }
+  .reco-card .reco-ops-grid .ops-item { display: flex; gap: 4px; }
+  .reco-card .reco-ops-grid .ops-label { color: var(--text-muted); white-space: nowrap; }
+  .reco-card .reco-ops-grid .ops-val { font-weight: 600; word-break: break-all; }
+
+  /* Review Cards（上一交易日推荐复盘） */
+  .review-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 900px) {
+    .review-grid { grid-template-columns: 1fr; }
+  }
+  .review-card {
+    background: linear-gradient(135deg, #1a2032 0%, #1e2840 100%);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .review-card .review-header {
+    padding: 16px 20px;
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid var(--border-color);
+  }
+  .review-card .review-name { font-size: 18px; font-weight: 700; }
+  .review-card .review-code { color: var(--text-muted); font-size: 13px; }
+  .review-card .review-price { text-align: right; }
+  .review-card .review-price .price { font-size: 22px; font-weight: 700; }
+  .review-card .review-body { padding: 16px 20px; }
+  .review-card .review-section { margin-bottom: 12px; }
+  .review-card .review-section-title { color: var(--text-muted); font-size: 12px; margin-bottom: 4px; }
+  .review-card .review-section-value { font-size: 13px; line-height: 1.6; }
+  .review-card .review-kv-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px 16px;
+    font-size: 12px;
+  }
+  .review-card .review-kv-grid .kv-item { display: flex; gap: 4px; }
+  .review-card .review-kv-grid .kv-label { color: var(--text-muted); white-space: nowrap; }
+  .review-card .review-kv-grid .kv-val { font-weight: 600; }
+  .review-card .hit-badge {
+    display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 600; margin-right: 4px;
+  }
+  .review-card .review-action {
+    padding: 12px 20px;
+    border-top: 1px solid var(--border-color);
+    background: rgba(255,165,2,0.04);
+  }
+  .review-card .review-action-title { color: var(--accent-color); font-size: 12px; font-weight: 600; margin-bottom: 8px; }
+  .review-card .action-badge {
+    display: inline-block; font-size: 14px; padding: 4px 14px; border-radius: 6px; font-weight: 700; margin-bottom: 8px;
+  }
+  .review-card .action-reason { font-size: 12px; line-height: 1.6; color: var(--text-secondary); }
+  .review-empty {
+    text-align: center; color: var(--text-muted); font-size: 13px;
+    padding: 24px; background: rgba(255,255,255,0.02);
+    border: 1px dashed var(--border-color); border-radius: 12px;
+    margin-bottom: 16px;
+  }
+
+  /* Tech Indicators */
+  .tech-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 12px;
+  }
+  @media (max-width: 700px) {
+    .tech-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  .tech-item {
+    text-align: center; padding: 12px 8px;
+    background: rgba(0, 0, 0, 0.2); border-radius: 8px;
+  }
+  .tech-item .tech-label { color: var(--text-muted); font-size: 11px; margin-bottom: 4px; }
+  .tech-item .tech-value { font-size: 16px; font-weight: 600; }
+  /* Disclaimer */
+  .disclaimer {
+    text-align: center; color: var(--text-muted); font-size: 12px;
+    padding: 16px; border-top: 1px solid var(--border-color); margin-top: 8px;
+  }
+  /* Index Chart Panel */
+  .index-panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .index-quote-bar {
+    display: flex;
+    gap: 24px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border-color);
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .index-quote-bar .iq-item { display: flex; flex-direction: column; gap: 2px; }
+  .index-quote-bar .iq-label { color: var(--text-muted); font-size: 11px; }
+  .index-quote-bar .iq-value { font-size: 16px; font-weight: 600; }
+  .index-quote-bar .iq-name { font-size: 18px; font-weight: 700; }
+  .index-chart-container { width: 100%; height: 360px; }
+  @media (max-width: 700px) {
+    .index-quote-bar { gap: 12px; }
+    .index-chart-container { height: 280px; }
+  }
+  /* Table horizontal scroll on mobile */
+  .table-wrap { overflow-x: auto; }
+</style>
+</head>
+<body>
+<div class="dashboard">
+
+  <!-- Toast 通知 -->
+  <div class="refresh-toast" id="toast"></div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <h1>A股市场监控面板</h1>
+      <div class="date">数据日期: 2026-08-14 (周四) | 收盘后汇总 | 数据来源: 腾讯自选股</div>
+      <div class="update-time" id="updateTime" style="margin-top:6px;padding:4px 10px;background:rgba(6,182,212,0.1);border:1px solid rgba(6,182,212,0.3);border-radius:6px;display:inline-block;font-size:12px;color:var(--cyan-color)">更新时间: 2026-08-14 19:03</div>
+      <button class="refresh-btn" id="refreshBtn" onclick="manualRefresh()">
+        <span id="refreshIcon">⟳</span>
+        <span id="refreshText">手动更新</span>
+      </button>
+    </div>
+    <div class="header-right">
+      <div class="header-stat">
+        <div class="label">上证指数</div>
+        <div class="value down-text">3927.18</div>
+      </div>
+      <div class="header-stat">
+        <div class="label">涨跌比</div>
+        <div class="value down-text">0.81</div>
+      </div>
+      <div class="header-stat">
+        <div class="label">两市成交额</div>
+        <div class="value" style="color:var(--accent-color)">2.14万亿</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 上证指数K线图 -->
+  <div class="index-panel">
+    <div class="index-quote-bar" id="indexQuoteBar">
+      <div class="iq-item"><div class="iq-label">指数</div><div class="iq-name">上证指数</div></div>
+      <div class="iq-item"><div class="iq-label">收盘</div><div class="iq-value" id="iqClose">--</div></div>
+      <div class="iq-item"><div class="iq-label">涨跌幅</div><div class="iq-value" id="iqPct">--</div></div>
+      <div class="iq-item"><div class="iq-label">涨跌额</div><div class="iq-value" id="iqChange">--</div></div>
+      <div class="iq-item"><div class="iq-label">开盘</div><div class="iq-value" id="iqOpen">--</div></div>
+      <div class="iq-item"><div class="iq-label">最高</div><div class="iq-value" id="iqHigh">--</div></div>
+      <div class="iq-item"><div class="iq-label">最低</div><div class="iq-value" id="iqLow">--</div></div>
+      <div class="iq-item"><div class="iq-label">成交额</div><div class="iq-value" id="iqAmount">--</div></div>
+    </div>
+    <div class="index-chart-container" id="indexKlineChart"></div>
+  </div>
+
+  <!-- Stat Cards -->
+  <div class="stat-cards">
+    <div class="stat-card">
+      <div class="icon" style="background:rgba(239,68,68,0.15);color:var(--up-color)">UP</div>
+      <div class="stat-info">
+        <div class="stat-label">涨停家数</div>
+        <div class="stat-value up-text">64</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="icon" style="background:rgba(34,197,94,0.15);color:var(--down-color)">DN</div>
+      <div class="stat-info">
+        <div class="stat-label">跌停家数</div>
+        <div class="stat-value down-text">13</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="icon" style="background:rgba(255,165,2,0.15);color:var(--accent-color)">VOL</div>
+      <div class="stat-info">
+        <div class="stat-label">上涨 / 下跌</div>
+        <div class="stat-value"><span class="up-text">2400</span> / <span class="down-text">2970</span></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="icon" style="background:rgba(168,85,247,0.15);color:var(--purple-color)">%</div>
+      <div class="stat-info">
+        <div class="stat-label">上涨占比</div>
+        <div class="stat-value" style="color:var(--purple-color)">43%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 涨停板块分布 -->
+  <div class="panel">
+    <div class="panel-header">
+      <h2>涨停板块分布</h2>
+      <span class="badge" style="background:rgba(239,68,68,0.2);color:var(--up-color)">64家涨停</span>
+    </div>
+    <div class="panel-body">
+      <div class="chart-container" id="limitUpChart"></div>
+    </div>
+  </div>
+
+  <!-- 行业板块涨幅排行 -->
+  <div class="panel">
+    <div class="panel-header">
+      <h2>行业板块涨幅排行</h2>
+      <span class="badge" style="background:rgba(255,165,2,0.2);color:var(--accent-color)">Top10</span>
+    </div>
+    <div class="panel-body">
+      <div class="chart-container" id="sectorChart"></div>
+    </div>
+  </div>
+
+  <!-- 跌停板块分布 -->
+  <div class="panel">
+    <div class="panel-header">
+      <h2>跌停板块分布</h2>
+      <span class="badge" style="background:rgba(34,197,94,0.2);color:var(--down-color)">13家跌停</span>
+    </div>
+    <div class="panel-body">
+      <div class="chart-container" id="limitDownChart"></div>
+    </div>
+  </div>
+
+  <!-- MACD金叉信号 -->
+  <div class="panel">
+    <div class="panel-header">
+      <h2>MACD金叉信号</h2>
+      <span class="badge" style="background:rgba(255,215,0,0.2);color:var(--gold-color)">MACD+均线双金叉</span>
+    </div>
+    <div class="tabs">
+      <div class="tab active" data-tab="sector">板块金叉</div>
+      <div class="tab" data-tab="stock">个股金叉</div>
+    </div>
+    <div class="panel-body" style="padding:0">
+      <div class="table-wrap">
+        <div class="tab-content active" id="macdSectorTab">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>板块</th>
+                <th>板块涨幅</th>
+                <th>金叉个股数</th>
+                <th>代表个股</th>
+                <th>最强MACD柱</th>
+                <th>信号强度</th>
+              </tr>
+            </thead>
+            <tbody id="macdSectorBody"></tbody>
+          </table>
+        </div>
+        <div class="tab-content" id="macdStockTab">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>所属板块</th>
+                <th>个股名称</th>
+                <th>代码</th>
+                <th>涨跌幅</th>
+                <th>价格位置</th>
+                <th>DIF</th>
+                <th>DEA</th>
+                <th>MACD柱</th>
+                <th>均线金叉</th>
+                <th>信号强度</th>
+              </tr>
+            </thead>
+            <tbody id="macdStockBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 个股资金流入排行 Top20 -->
+  <div class="panel">
+    <div class="panel-header">
+      <h2>个股资金流入排行 Top20</h2>
+      <span class="badge" style="background:rgba(59,130,246,0.2);color:var(--blue-color)">主力净流入</span>
+    </div>
+    <div class="tabs">
+      <div class="tab active" data-tab="flow1d">当日资金流入</div>
+      <div class="tab" data-tab="flow3d">近3日资金流入</div>
+      <div class="tab" data-tab="flow5d">近5日资金流入</div>
+      <div class="tab" data-tab="flowC3">连续3日流入</div>
+      <div class="tab" data-tab="flowC5">连续5日流入</div>
+    </div>
+    <div class="panel-body" style="padding:0">
+      <div class="table-wrap">
+        <div class="tab-content active" id="flow1dTab">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>排名</th>
+                <th>名称</th>
+                <th>代码</th>
+                <th>今日涨跌幅</th>
+                <th>主力净流入</th>
+                <th>行业排名</th>
+                <th>流入率</th>
+                <th>收盘价</th>
+              </tr>
+            </thead>
+            <tbody id="flow1dBody"></tbody>
+          </table>
+        </div>
+        <div class="tab-content" id="flow3dTab">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>排名</th>
+                <th>名称</th>
+                <th>代码</th>
+                <th>3日涨跌幅</th>
+                <th>3日主力净流入</th>
+                <th>今日净流入</th>
+                <th>收盘价</th>
+              </tr>
+            </thead>
+            <tbody id="flow3dBody"></tbody>
+          </table>
+        </div>
+        <div class="tab-content" id="flow5dTab">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>排名</th>
+                <th>名称</th>
+                <th>代码</th>
+                <th>5日涨跌幅</th>
+                <th>5日主力净流入</th>
+                <th>今日净流入</th>
+                <th>状态</th>
+              </tr>
+            </thead>
+            <tbody id="flow5dBody"></tbody>
+          </table>
+        </div>
+        <div class="tab-content" id="flowC3Tab">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>排名</th>
+                <th>名称</th>
+                <th>代码</th>
+                <th>今日涨跌幅</th>
+                <th>3日累计流入</th>
+                <th>今日流入</th>
+                <th>收盘价</th>
+              </tr>
+            </thead>
+            <tbody id="flowC3Body"></tbody>
+          </table>
+        </div>
+        <div class="tab-content" id="flowC5Tab">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>排名</th>
+                <th>名称</th>
+                <th>代码</th>
+                <th>今日涨跌幅</th>
+                <th>5日累计流入</th>
+                <th>今日流入</th>
+                <th>收盘价</th>
+              </tr>
+            </thead>
+            <tbody id="flowC5Body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 龙虎榜机构净买入 -->
+  <div class="panel">
+    <div class="panel-header">
+      <h2>龙虎榜机构净买入 Top10</h2>
+      <span class="badge" style="background:rgba(168,85,247,0.2);color:var(--purple-color)">机构动向</span>
+    </div>
+    <div class="panel-body" style="padding:0">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>名称</th>
+              <th>代码</th>
+              <th>涨跌幅</th>
+              <th>机构净买入</th>
+              <th>上榜天数</th>
+            </tr>
+          </thead>
+          <tbody id="lhbTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 大盘技术指标 -->
+  <div class="panel">
+    <div class="panel-header">
+      <h2>大盘技术指标</h2>
+      <span class="badge" style="background:rgba(6,182,212,0.2);color:var(--cyan-color)">上证指数</span>
+    </div>
+    <div class="panel-body">
+      <div class="tech-grid">
+        <div class="tech-item"><div class="tech-label">MACD DIF</div><div class="tech-value down-text">-7.02</div></div>
+        <div class="tech-item"><div class="tech-label">MACD DEA</div><div class="tech-value down-text">-26.74</div></div>
+        <div class="tech-item"><div class="tech-label">MACD柱</div><div class="tech-value up-text">+39.45</div></div>
+        <div class="tech-item"><div class="tech-label">KDJ K</div><div class="tech-value">83.31</div></div>
+        <div class="tech-item"><div class="tech-label">KDJ D</div><div class="tech-value">82.04</div></div>
+        <div class="tech-item"><div class="tech-label">KDJ J</div><div class="tech-value">85.85</div></div>
+        <div class="tech-item"><div class="tech-label">RSI6</div><div class="tech-value">57.48</div></div>
+        <div class="tech-item"><div class="tech-label">RSI12</div><div class="tech-value">52.82</div></div>
+        <div class="tech-item"><div class="tech-label">RSI24</div><div class="tech-value">48.82</div></div>
+        <div class="tech-item"><div class="tech-label">MA5</div><div class="tech-value">3942.87</div></div>
+        <div class="tech-item"><div class="tech-label">MA20</div><div class="tech-value">3862.24</div></div>
+        <div class="tech-item"><div class="tech-label">BOLL上轨</div><div class="tech-value">3978.12</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 每日推荐3股 - 适合次日买入的波段操作标的 -->
+  <div style="text-align:center;color:var(--text-muted);font-size:12px;margin-bottom:8px;padding:6px;background:rgba(255,165,2,0.05);border-radius:6px;">
+    推荐股在每个交易日 15:05 自动更新后刷新，手动更新不改变推荐股
+  </div>
+  <div class="reco-grid" id="recoGrid">
+    <div class="reco-card">
+      <div class="reco-header">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="reco-rank" style="background:rgba(255,215,0,0.2);color:var(--gold-color)">1</div>
+          <div>
+            <div class="reco-name">中材科技</div>
+            <div class="reco-code">sz002080 | 玻璃玻纤</div>
+          </div>
+        </div>
+        <div class="reco-price">
+          <div class="price up-text">59.93</div>
+          <div class="up-text" style="font-size:13px">+7.48%</div>
+        </div>
+      </div>
+      <div class="reco-body">
+        <div class="reco-section">
+          <div class="reco-section-title">MACD信号</div>
+          <div class="reco-section-value">DIF: <span class="down-text">-1.983</span> | DEA: <span class="down-text">-4.242</span> | MACD: <span class="up-text">+4.518</span><br>
+          <span class="gold-text">底部金叉</span> - DIF在底部区域上穿DEA，MACD柱线持续放大</div>
+        </div>
+        <div class="reco-section">
+          <div class="reco-section-title">资金动向</div>
+          <div class="reco-section-value">今日主力净流入: <span class="up-text">0.86亿</span> | 行业排名: <span class="up-text">第150</span><br>
+          <span class="gold-text">5日主力净流入 11.63亿（全市场最强）</span></div>
+        </div>
+        <div class="reco-section">
+          <div class="reco-section-title">板块背景</div>
+          <div class="reco-section-value">玻璃玻纤板块涨幅 <span class="up-text">+4.31%</span>（今日行业涨幅第一）<br>
+          8日从40元启动至60元，近3日55-57区间整理后今日放量突破</div>
+        </div>
+        <div class="reco-tags">
+          <span class="tag" style="background:rgba(255,215,0,0.15);color:var(--gold-color)">MACD金叉</span>
+          <span class="tag" style="background:rgba(59,130,246,0.15);color:var(--blue-color)">5日资金最强</span>
+          <span class="tag" style="background:rgba(255,165,2,0.15);color:var(--accent-color)">板块龙头</span>
+          <span class="tag" style="background:rgba(6,182,212,0.15);color:var(--cyan-color)">放量突破</span>
+        </div>
+      </div>
+      <div class="reco-footer">
+        <div class="reco-footer-title">选股逻辑</div>
+        <div class="reco-footer-text">玻璃玻纤今日行业涨幅第一，板块龙头效应显著。中材科技5日主力资金净流入11.63亿为全市场最强，MACD底部金叉且柱线持续放大。近3日在55-57元整理平台确认支撑后今日放量突破，量价配合理想。未涨停封板，次日有充分买入机会，适合波段低吸。</div>
+      </div>
+      <div class="reco-ops">
+        <div class="reco-ops-title">操作建议</div>
+        <div class="reco-ops-grid">
+          <div class="ops-item"><span class="ops-label">买入区间:</span><span class="ops-val up-text">58-60元</span></div>
+          <div class="ops-item"><span class="ops-label">止损位:</span><span class="ops-val down-text">55元</span></div>
+          <div class="ops-item"><span class="ops-label">目标一:</span><span class="ops-val gold-text">65元</span></div>
+          <div class="ops-item"><span class="ops-label">目标二:</span><span class="ops-val gold-text">68元</span></div>
+          <div class="ops-item"><span class="ops-label">持仓周期:</span><span class="ops-val">3-5日</span></div>
+          <div class="ops-item"><span class="ops-label">仓位建议:</span><span class="ops-val">50%</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reco-card">
+      <div class="reco-header">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="reco-rank" style="background:rgba(192,192,192,0.2);color:#c0c0c0">2</div>
+          <div>
+            <div class="reco-name">光迅科技</div>
+            <div class="reco-code">sz002281 | 通信设备/光模块</div>
+          </div>
+        </div>
+        <div class="reco-price">
+          <div class="price up-text">191.52</div>
+          <div class="up-text" style="font-size:13px">+3.61%</div>
+        </div>
+      </div>
+      <div class="reco-body">
+        <div class="reco-section">
+          <div class="reco-section-title">MACD信号</div>
+          <div class="reco-section-value">DIF: <span class="down-text">-5.922</span> | DEA: <span class="down-text">-9.468</span> | MACD: <span class="up-text">+7.091</span><br>
+          <span class="gold-text">底部金叉</span> - DIF上穿DEA，MACD柱线7.091信号较强</div>
+        </div>
+        <div class="reco-section">
+          <div class="reco-section-title">资金动向</div>
+          <div class="reco-section-value">今日主力净流入: <span class="up-text">4.98亿</span>（个股第4）| 行业排名: <span class="up-text">第17</span><br>
+          5日主力净流入: <span class="up-text">3.39亿</span> | 流入率: <span class="up-text">0.33%</span></div>
+        </div>
+        <div class="reco-section">
+          <div class="reco-section-title">板块背景</div>
+          <div class="reco-section-value">通信设备板块涨幅 <span class="up-text">+3.63%</span>（今日行业第二）<br>
+          近3日184-185区间整理后今日放量突破至191</div>
+        </div>
+        <div class="reco-tags">
+          <span class="tag" style="background:rgba(255,215,0,0.15);color:var(--gold-color)">MACD金叉</span>
+          <span class="tag" style="background:rgba(59,130,246,0.15);color:var(--blue-color)">资金双流入</span>
+          <span class="tag" style="background:rgba(255,165,2,0.15);color:var(--accent-color)">通信设备</span>
+          <span class="tag" style="background:rgba(6,182,212,0.15);color:var(--cyan-color)">整理突破</span>
+        </div>
+      </div>
+      <div class="reco-footer">
+        <div class="reco-footer-title">选股逻辑</div>
+        <div class="reco-footer-text">通信设备板块今日涨幅3.63%排名第二，行业资金流入全市场第一。光迅科技今日主力净流入4.98亿为个股第4，5日净流入3.39亿，资金面双强。MACD底部金叉柱线7.091，近3日在184-185整理平台确认后今日放量突破。涨幅仅3.61%未涨停，次日有充分买入机会，适合回踩突破位低吸。</div>
+      </div>
+      <div class="reco-ops">
+        <div class="reco-ops-title">操作建议</div>
+        <div class="reco-ops-grid">
+          <div class="ops-item"><span class="ops-label">买入区间:</span><span class="ops-val up-text">185-190元</span></div>
+          <div class="ops-item"><span class="ops-label">止损位:</span><span class="ops-val down-text">180元</span></div>
+          <div class="ops-item"><span class="ops-label">目标一:</span><span class="ops-val gold-text">200元</span></div>
+          <div class="ops-item"><span class="ops-label">目标二:</span><span class="ops-val gold-text">210元</span></div>
+          <div class="ops-item"><span class="ops-label">持仓周期:</span><span class="ops-val">3-5日</span></div>
+          <div class="ops-item"><span class="ops-label">仓位建议:</span><span class="ops-val">50%</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reco-card">
+      <div class="reco-header">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="reco-rank" style="background:rgba(205,127,50,0.2);color:#cd7f32">3</div>
+          <div>
+            <div class="reco-name">金博股份</div>
+            <div class="reco-code">sh688598 | 非金属材料/半导体</div>
+          </div>
+        </div>
+        <div class="reco-price">
+          <div class="price up-text">37.02</div>
+          <div class="up-text" style="font-size:13px">+13.57%</div>
+        </div>
+      </div>
+      <div class="reco-body">
+        <div class="reco-section">
+          <div class="reco-section-title">MACD信号</div>
+          <div class="reco-section-value">DIF: <span class="down-text">-0.997</span> | DEA: <span class="down-text">-2.485</span> | MACD: <span class="up-text">+2.976</span><br>
+          <span class="gold-text">底部金叉</span> - DIF在底部区域上穿DEA，反弹趋势确立</div>
+        </div>
+        <div class="reco-section">
+          <div class="reco-section-title">资金动向</div>
+          <div class="reco-section-value">今日主力净流入: <span class="up-text">0.72亿</span> | 行业排名: <span class="up-text">第180</span><br>
+          5日主力净流入: <span class="up-text">1.39亿</span> | 流入率: <span class="up-text">0.96%</span></div>
+        </div>
+        <div class="reco-section">
+          <div class="reco-section-title">板块背景</div>
+          <div class="reco-section-value">非金属材料板块涨幅 <span class="up-text">+3.01%</span>（今日行业第五）<br>
+          8日从25元启动至37元，今日突破30-33整理平台</div>
+        </div>
+        <div class="reco-tags">
+          <span class="tag" style="background:rgba(255,215,0,0.15);color:var(--gold-color)">MACD金叉</span>
+          <span class="tag" style="background:rgba(59,130,246,0.15);color:var(--blue-color)">资金双流入</span>
+          <span class="tag" style="background:rgba(255,165,2,0.15);color:var(--accent-color)">平台突破</span>
+          <span class="tag" style="background:rgba(168,85,247,0.15);color:var(--purple-color)">科创板</span>
+        </div>
+      </div>
+      <div class="reco-footer">
+        <div class="reco-footer-title">选股逻辑</div>
+        <div class="reco-footer-text">非金属材料板块今日涨3.01%排行业第五。金博股份今日涨13.57%未触及20%涨停（科创板），仍有上行空间。MACD底部金叉，今日和5日资金均净流入。8日从25元启动，近5日在30-33元区间整理后今日放量突破，量价配合理想。半导体材料概念叠加，行业景气度上行。</div>
+      </div>
+      <div class="reco-ops">
+        <div class="reco-ops-title">操作建议</div>
+        <div class="reco-ops-grid">
+          <div class="ops-item"><span class="ops-label">买入区间:</span><span class="ops-val up-text">34-37元</span></div>
+          <div class="ops-item"><span class="ops-label">止损位:</span><span class="ops-val down-text">32元</span></div>
+          <div class="ops-item"><span class="ops-label">目标一:</span><span class="ops-val gold-text">42元</span></div>
+          <div class="ops-item"><span class="ops-label">目标二:</span><span class="ops-val gold-text">45元</span></div>
+          <div class="ops-item"><span class="ops-label">持仓周期:</span><span class="ops-val">3-7日</span></div>
+          <div class="ops-item"><span class="ops-label">仓位建议:</span><span class="ops-val">30%（科创板波动大）</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 上一交易日推荐复盘 -->
+  <div style="text-align:center;color:var(--text-muted);font-size:12px;margin-bottom:8px;padding:6px;background:rgba(6,182,212,0.05);border-radius:6px;" id="reviewNote">
+    上一交易日推荐复盘在每个交易日 15:05 自动更新时生成，手动更新不触发复盘
+  </div>
+  <div id="reviewSection">
+    <div class="review-empty" id="reviewEmpty">暂无上一交易日推荐复盘数据</div>
+  </div>
+
+  <div class="disclaimer">
+    本面板数据来源于腾讯自选股，仅供参考，不构成投资建议。数据可能有延迟，以交易所官方为准。投资有风险，决策需谨慎。
+  </div>
+
+</div>
+
+<script>
+// ===== Fallback Data（静态部署时使用，API不可用时回退） =====
+const FALLBACK_DATA = {
+  "updateTime": "2026-08-15 12:54（截至2026-08-14收盘）",
+  "dataDate": "2026-08-14",
+  "header": {
+    "shIndex": 0,
+    "shPct": 0,
+    "upDownRatio": "0.81",
+    "totalVolume": "21428亿"
+  },
+  "stats": {
+    "limitUp": 64,
+    "limitDown": 13,
+    "upCount": 2400,
+    "downCount": 2970,
+    "upPct": "43%"
+  },
+  "limitUpSectors": [
+    {
+      "name": "玻璃玻纤",
+      "value": 10,
+      "color": "#06b6d4"
+    },
+    {
+      "name": "通信设备",
+      "value": 8,
+      "color": "#ef4444"
+    },
+    {
+      "name": "电子化学品Ⅱ",
+      "value": 7,
+      "color": "#a855f7"
+    },
+    {
+      "name": "小金属",
+      "value": 6,
+      "color": "#ffd700"
+    },
+    {
+      "name": "非金属材料Ⅱ",
+      "value": 4,
+      "color": "#3b82f6"
+    },
+    {
+      "name": "游戏Ⅱ",
+      "value": 3,
+      "color": "#ff6b81"
+    },
+    {
+      "name": "其他",
+      "value": 26,
+      "color": "#5a6478"
+    }
+  ],
+  "limitDownSectors": [
+    {
+      "name": "交通运输",
+      "value": 2,
+      "color": "#22c55e"
+    },
+    {
+      "name": "公用事业",
+      "value": 2,
+      "color": "#16a34a"
+    },
+    {
+      "name": "房地产",
+      "value": 2,
+      "color": "#15803d"
+    },
+    {
+      "name": "其他",
+      "value": 7,
+      "color": "#5a6478"
+    }
+  ],
+  "sectorRanking": [
+    {
+      "name": "玻璃玻纤",
+      "pct": 4.31,
+      "lead": "中材科技",
+      "leadPct": 7.48
+    },
+    {
+      "name": "通信设备",
+      "pct": 3.63,
+      "lead": "阿莱德",
+      "leadPct": 20
+    },
+    {
+      "name": "电子化学品Ⅱ",
+      "pct": 3.44,
+      "lead": "中石科技",
+      "leadPct": 20.01
+    },
+    {
+      "name": "小金属",
+      "pct": 3.04,
+      "lead": "中国稀土",
+      "leadPct": 10
+    },
+    {
+      "name": "非金属材料Ⅱ",
+      "pct": 3.01,
+      "lead": "金博股份",
+      "leadPct": 13.56
+    },
+    {
+      "name": "游戏Ⅱ",
+      "pct": 2.81,
+      "lead": "迅游科技",
+      "leadPct": 7.55
+    }
+  ],
+  "macdSectorData": [
+    {
+      "sector": "电子",
+      "pct": 9.82,
+      "count": 5,
+      "topStock": "炬光科技",
+      "maxMacd": 24.9176,
+      "strength": "strong"
+    },
+    {
+      "sector": "通信",
+      "pct": 10.9,
+      "count": 4,
+      "topStock": "中瓷电子",
+      "maxMacd": 9.2201,
+      "strength": "strong"
+    },
+    {
+      "sector": "电力设备",
+      "pct": 0.33,
+      "count": 2,
+      "topStock": "恩捷股份",
+      "maxMacd": 1.8419,
+      "strength": "medium"
+    },
+    {
+      "sector": "建筑材料",
+      "pct": 7.48,
+      "count": 1,
+      "topStock": "中材科技",
+      "maxMacd": 4.5184,
+      "strength": "medium"
+    },
+    {
+      "sector": "基础化工",
+      "pct": 13.56,
+      "count": 1,
+      "topStock": "金博股份",
+      "maxMacd": 2.9764,
+      "strength": "medium"
+    },
+    {
+      "sector": "环保",
+      "pct": 9.98,
+      "count": 1,
+      "topStock": "华宏科技",
+      "maxMacd": 1.5565,
+      "strength": "medium"
+    },
+    {
+      "sector": "国防军工",
+      "pct": 1.72,
+      "count": 1,
+      "topStock": "中航光电",
+      "maxMacd": 0.8478,
+      "strength": "medium"
+    }
+  ],
+  "macdStockData": [
+    {
+      "sector": "电子",
+      "stock": "炬光科技",
+      "code": "sh688167",
+      "dif": -6.4223,
+      "dea": -18.8811,
+      "macd": 24.9176,
+      "strength": "strong",
+      "price": 270.95,
+      "pct": 5.9,
+      "pricePos": "低位",
+      "maCross": "MA5上穿MA10"
+    },
+    {
+      "sector": "通信",
+      "stock": "中瓷电子",
+      "code": "sz003031",
+      "dif": -3.3073,
+      "dea": -7.9174,
+      "macd": 9.2201,
+      "strength": "strong",
+      "price": 130.08,
+      "pct": 10,
+      "pricePos": "低位",
+      "maCross": "MA5上穿MA10"
+    },
+    {
+      "sector": "通信",
+      "stock": "光迅科技",
+      "code": "sz002281",
+      "dif": -5.9224,
+      "dea": -9.4678,
+      "macd": 7.0909,
+      "strength": "strong",
+      "price": 191.52,
+      "pct": 3.61,
+      "pricePos": "低位",
+      "maCross": "MA5上穿MA10"
+    },
+    {
+      "sector": "通信",
+      "stock": "亨通光电",
+      "code": "sh600487",
+      "dif": -4.1944,
+      "dea": -6.6822,
+      "macd": 4.9756,
+      "strength": "medium",
+      "price": 62.98,
+      "pct": 10.01,
+      "pricePos": "低位",
+      "maCross": "MA5上穿MA10"
+    },
+    {
+      "sector": "电子",
+      "stock": "托伦斯",
+      "code": "sz301583",
+      "dif": -7.0887,
+      "dea": -9.432,
+      "macd": 4.6866,
+      "strength": "medium",
+      "price": 161.85,
+      "pct": 4.35,
+      "pricePos": "低位",
+      "maCross": "MA5上穿MA10"
+    },
+    {
+      "sector": "建筑材料",
+      "stock": "中材科技",
+      "code": "sz002080",
+      "dif": -1.9831,
+      "dea": -4.2423,
+      "macd": 4.5184,
+      "strength": "medium",
+      "price": 59.93,
+      "pct": 7.48,
+      "pricePos": "低位",
+      "maCross": "MA5上穿MA10"
+    },
+    {
+      "sector": "电子",
+      "stock": "中石科技",
+      "code": "sz300684",
+      "dif": -0.0263,
+      "dea": -2.2035,
+      "macd": 4.3545,
+      "strength": "medium",
+      "price": 67.36,
+      "pct": 20.01,
+      "pricePos": "低位",
+      "maCross": "MA5上穿MA10"
+    },
+    {
+      "sector": "电子",
+      "stock": "寒武纪",
+      "code": "sh688256",
+      "dif": -55.6244,
+      "dea": -57.4478,
+      "macd": 3.6468,
+      "strength": "medium",
+      "price": 1093,
+      "pct": -1.13,
+      "pricePos": "低位",
+      "maCross": "-"
+    },
+    {
+      "sector": "基础化工",
+      "stock": "金博股份",
+      "code": "sh688598",
+      "dif": -0.9965,
+      "dea": -2.4847,
+      "macd": 2.9764,
+      "strength": "medium",
+      "price": 37.02,
+      "pct": 13.56,
+      "pricePos": "低位",
+      "maCross": "MA5上穿MA10"
+    },
+    {
+      "sector": "通信",
+      "stock": "阿莱德",
+      "code": "sz301419",
+      "dif": -0.6532,
+      "dea": -1.8993,
+      "macd": 2.4923,
+      "strength": "medium",
+      "price": 37.62,
+      "pct": 20,
+      "pricePos": "低位",
+      "maCross": "MA5上穿MA10"
+    },
+    {
+      "sector": "电力设备",
+      "stock": "恩捷股份",
+      "code": "sz002812",
+      "dif": -0.7074,
+      "dea": -1.6284,
+      "macd": 1.8419,
+      "strength": "medium",
+      "price": 56.55,
+      "pct": 0.44,
+      "pricePos": "低位",
+      "maCross": "MA5上穿MA10"
+    },
+    {
+      "sector": "环保",
+      "stock": "华宏科技",
+      "code": "sz002645",
+      "dif": -0.5306,
+      "dea": -1.3088,
+      "macd": 1.5565,
+      "strength": "medium",
+      "price": 21.48,
+      "pct": 9.98,
+      "pricePos": "低位",
+      "maCross": "MA5上穿MA10"
+    },
+    {
+      "sector": "国防军工",
+      "stock": "中航光电",
+      "code": "sz002179",
+      "dif": -0.4499,
+      "dea": -0.8738,
+      "macd": 0.8478,
+      "strength": "medium",
+      "price": 36.08,
+      "pct": 1.72,
+      "pricePos": "低位",
+      "maCross": "MA5上穿MA10"
+    },
+    {
+      "sector": "电子",
+      "stock": "经纬辉开",
+      "code": "sz300120",
+      "dif": -0.0094,
+      "dea": -0.3435,
+      "macd": 0.6681,
+      "strength": "medium",
+      "price": 9.26,
+      "pct": 19.95,
+      "pricePos": "低位",
+      "maCross": "MA5上穿MA10"
+    },
+    {
+      "sector": "电力设备",
+      "stock": "TCL中环",
+      "code": "sz002129",
+      "dif": -0.1235,
+      "dea": -0.2305,
+      "macd": 0.2141,
+      "strength": "medium",
+      "price": 9.34,
+      "pct": 0.21,
+      "pricePos": "低位",
+      "maCross": "MA5上穿MA10"
+    }
+  ],
+  "flow1dData": [
+    {
+      "name": "亨通光电",
+      "code": "sh600487",
+      "pct": 10.01,
+      "netFlow": 31.77961377,
+      "rank": "第1",
+      "inflowRate": "2.06%",
+      "price": 62.98
+    },
+    {
+      "name": "网宿科技",
+      "code": "sz300017",
+      "pct": 20.01,
+      "netFlow": 20.64130313,
+      "rank": "第3",
+      "inflowRate": "5.03%",
+      "price": 17.33
+    },
+    {
+      "name": "中国稀土",
+      "code": "sz000831",
+      "pct": 10,
+      "netFlow": 8.46364697,
+      "rank": "第12",
+      "inflowRate": "1.31%",
+      "price": 60.95
+    },
+    {
+      "name": "光迅科技",
+      "code": "sz002281",
+      "pct": 3.61,
+      "netFlow": 4.97598485,
+      "rank": "第17",
+      "inflowRate": "0.33%",
+      "price": 191.52
+    },
+    {
+      "name": "中瓷电子",
+      "code": "sz003031",
+      "pct": 10,
+      "netFlow": 2.64515924,
+      "rank": "第45",
+      "inflowRate": "0.6%",
+      "price": 130.08
+    },
+    {
+      "name": "炬光科技",
+      "code": "sh688167",
+      "pct": 5.9,
+      "netFlow": 2.44752567,
+      "rank": "第48",
+      "inflowRate": "0.69%",
+      "price": 270.95
+    },
+    {
+      "name": "贵州茅台",
+      "code": "sh600519",
+      "pct": -0.98,
+      "netFlow": 2.16461681,
+      "rank": "第53",
+      "inflowRate": "0.01%",
+      "price": 1341.99
+    },
+    {
+      "name": "圣邦股份",
+      "code": "sz300661",
+      "pct": 3.62,
+      "netFlow": 2.11828614,
+      "rank": "第54",
+      "inflowRate": "0.29%",
+      "price": 123
+    },
+    {
+      "name": "西部矿业",
+      "code": "sh601168",
+      "pct": 2.31,
+      "netFlow": 1.57637205,
+      "rank": "第80",
+      "inflowRate": "0.18%",
+      "price": 37.14
+    },
+    {
+      "name": "经纬辉开",
+      "code": "sz300120",
+      "pct": 19.95,
+      "netFlow": 1.46571451,
+      "rank": "第87",
+      "inflowRate": "3%",
+      "price": 9.26
+    },
+    {
+      "name": "中石科技",
+      "code": "sz300684",
+      "pct": 20.01,
+      "netFlow": 1.36592541,
+      "rank": "第96",
+      "inflowRate": "0.99%",
+      "price": 67.36
+    },
+    {
+      "name": "格力电器",
+      "code": "sz000651",
+      "pct": -0.84,
+      "netFlow": 1.18975183,
+      "rank": "第112",
+      "inflowRate": "0.05%",
+      "price": 39.9
+    },
+    {
+      "name": "中国石油",
+      "code": "sh601857",
+      "pct": 0.95,
+      "netFlow": 1.12609024,
+      "rank": "第119",
+      "inflowRate": "0.01%",
+      "price": 10.66
+    },
+    {
+      "name": "华宏科技",
+      "code": "sz002645",
+      "pct": 9.98,
+      "netFlow": 1.08869734,
+      "rank": "第120",
+      "inflowRate": "0.75%",
+      "price": 21.48
+    },
+    {
+      "name": "阿莱德",
+      "code": "sz301419",
+      "pct": 20,
+      "netFlow": 1.05597459,
+      "rank": "第124",
+      "inflowRate": "2.83%",
+      "price": 37.62
+    },
+    {
+      "name": "托伦斯",
+      "code": "sz301583",
+      "pct": 4.35,
+      "netFlow": 0.93409509,
+      "rank": "第140",
+      "inflowRate": "1.87%",
+      "price": 161.85
+    },
+    {
+      "name": "中材科技",
+      "code": "sz002080",
+      "pct": 7.48,
+      "netFlow": 0.86393041,
+      "rank": "第150",
+      "inflowRate": "0.09%",
+      "price": 59.93
+    },
+    {
+      "name": "博济医药",
+      "code": "sz300404",
+      "pct": 20,
+      "netFlow": 0.74619061,
+      "rank": "第171",
+      "inflowRate": "1.51%",
+      "price": 17.34
+    },
+    {
+      "name": "金博股份",
+      "code": "sh688598",
+      "pct": 13.56,
+      "netFlow": 0.72154636,
+      "rank": "第180",
+      "inflowRate": "0.96%",
+      "price": 37.02
+    },
+    {
+      "name": "交通银行",
+      "code": "sh601328",
+      "pct": -0.72,
+      "netFlow": 0.67518769,
+      "rank": "第192",
+      "inflowRate": "0.04%",
+      "price": 6.88
+    }
+  ],
+  "flow3dData": [
+    {
+      "name": "中材科技",
+      "code": "sz002080",
+      "pct3d": 5.57,
+      "netFlow3d": 11.6333543,
+      "netFlow1d": 0.86393041,
+      "price": 59.93
+    },
+    {
+      "name": "贵州茅台",
+      "code": "sh600519",
+      "pct3d": -0.33,
+      "netFlow3d": 11.06615779,
+      "netFlow1d": 2.16461681,
+      "price": 1341.99
+    },
+    {
+      "name": "寒武纪",
+      "code": "sh688256",
+      "pct3d": 0.22,
+      "netFlow3d": 5.98827229,
+      "netFlow1d": 0.45350387,
+      "price": 1093
+    },
+    {
+      "name": "格力电器",
+      "code": "sz000651",
+      "pct3d": -1.58,
+      "netFlow3d": 5.23036811,
+      "netFlow1d": 1.18975183,
+      "price": 39.9
+    },
+    {
+      "name": "圣邦股份",
+      "code": "sz300661",
+      "pct3d": 6.5,
+      "netFlow3d": 5.20978299,
+      "netFlow1d": 2.11828614,
+      "price": 123
+    },
+    {
+      "name": "通威股份",
+      "code": "sh600438",
+      "pct3d": -0.31,
+      "netFlow3d": 3.94297538,
+      "netFlow1d": 0.14493262,
+      "price": 12.8
+    },
+    {
+      "name": "TCL中环",
+      "code": "sz002129",
+      "pct3d": 0.54,
+      "netFlow3d": 3.4020375,
+      "netFlow1d": 0.1134537,
+      "price": 9.34
+    },
+    {
+      "name": "光迅科技",
+      "code": "sz002281",
+      "pct3d": 4.05,
+      "netFlow3d": 3.39476663,
+      "netFlow1d": 4.97598485,
+      "price": 191.52
+    },
+    {
+      "name": "炬光科技",
+      "code": "sh688167",
+      "pct3d": 32.43,
+      "netFlow3d": 3.0475092,
+      "netFlow1d": 2.44752567,
+      "price": 270.95
+    },
+    {
+      "name": "中瓷电子",
+      "code": "sz003031",
+      "pct3d": 10.57,
+      "netFlow3d": 2.98545091,
+      "netFlow1d": 2.64515924,
+      "price": 130.08
+    },
+    {
+      "name": "交通银行",
+      "code": "sh601328",
+      "pct3d": -0.58,
+      "netFlow3d": 2.93446146,
+      "netFlow1d": 0.67518769,
+      "price": 6.88
+    },
+    {
+      "name": "中国石油",
+      "code": "sh601857",
+      "pct3d": -3.62,
+      "netFlow3d": 2.66017496,
+      "netFlow1d": 1.12609024,
+      "price": 10.66
+    },
+    {
+      "name": "陇神戎发",
+      "code": "sz300534",
+      "pct3d": 20.38,
+      "netFlow3d": 2.52649406,
+      "netFlow1d": -0.24235873,
+      "price": 18.9
+    },
+    {
+      "name": "中石科技",
+      "code": "sz300684",
+      "pct3d": 31.97,
+      "netFlow3d": 2.45196496,
+      "netFlow1d": 1.36592541,
+      "price": 67.36
+    },
+    {
+      "name": "金博股份",
+      "code": "sh688598",
+      "pct3d": 15.15,
+      "netFlow3d": 1.39311968,
+      "netFlow1d": 0.72154636,
+      "price": 37.02
+    },
+    {
+      "name": "华钰矿业",
+      "code": "sh601020",
+      "pct3d": -3.18,
+      "netFlow3d": 1.15674368,
+      "netFlow1d": -0.20899396,
+      "price": 21.94
+    },
+    {
+      "name": "恩捷股份",
+      "code": "sz002812",
+      "pct3d": 2.06,
+      "netFlow3d": 1.15643919,
+      "netFlow1d": 0.39390762,
+      "price": 56.55
+    },
+    {
+      "name": "近岸蛋白",
+      "code": "sh688137",
+      "pct3d": 23.15,
+      "netFlow3d": 1.01948005,
+      "netFlow1d": 0.5445394,
+      "price": 69.58
+    },
+    {
+      "name": "博济医药",
+      "code": "sz300404",
+      "pct3d": 47.07,
+      "netFlow3d": 0.78214584,
+      "netFlow1d": 0.74619061,
+      "price": 17.34
+    },
+    {
+      "name": "三力制药",
+      "code": "sh603439",
+      "pct3d": 6.96,
+      "netFlow3d": 0.71203255,
+      "netFlow1d": 0.40006456,
+      "price": 13.53
+    }
+  ],
+  "flow5dData": [
+    {
+      "name": "中材科技",
+      "code": "sz002080",
+      "pct5d": 5.96,
+      "netFlow5d": 11.6333543,
+      "netFlow1d": 0.86393041,
+      "status": "持续大幅流入",
+      "price": 59.93
+    },
+    {
+      "name": "贵州茅台",
+      "code": "sh600519",
+      "pct5d": 2.5,
+      "netFlow5d": 11.06615779,
+      "netFlow1d": 2.16461681,
+      "status": "持续大幅流入",
+      "price": 1341.99
+    },
+    {
+      "name": "寒武纪",
+      "code": "sh688256",
+      "pct5d": -8.91,
+      "netFlow5d": 5.98827229,
+      "netFlow1d": 0.45350387,
+      "status": "持续大幅流入",
+      "price": 1093
+    },
+    {
+      "name": "格力电器",
+      "code": "sz000651",
+      "pct5d": -0.5,
+      "netFlow5d": 5.23036811,
+      "netFlow1d": 1.18975183,
+      "status": "持续大幅流入",
+      "price": 39.9
+    },
+    {
+      "name": "圣邦股份",
+      "code": "sz300661",
+      "pct5d": 10.14,
+      "netFlow5d": 5.20978299,
+      "netFlow1d": 2.11828614,
+      "status": "持续大幅流入",
+      "price": 123
+    },
+    {
+      "name": "通威股份",
+      "code": "sh600438",
+      "pct5d": -2.14,
+      "netFlow5d": 3.94297538,
+      "netFlow1d": 0.14493262,
+      "status": "持续大幅流入",
+      "price": 12.8
+    },
+    {
+      "name": "TCL中环",
+      "code": "sz002129",
+      "pct5d": 4.94,
+      "netFlow5d": 3.4020375,
+      "netFlow1d": 0.1134537,
+      "status": "持续大幅流入",
+      "price": 9.34
+    },
+    {
+      "name": "光迅科技",
+      "code": "sz002281",
+      "pct5d": -0.79,
+      "netFlow5d": 3.39476663,
+      "netFlow1d": 4.97598485,
+      "status": "持续大幅流入",
+      "price": 191.52
+    },
+    {
+      "name": "炬光科技",
+      "code": "sh688167",
+      "pct5d": 22.66,
+      "netFlow5d": 3.0475092,
+      "netFlow1d": 2.44752567,
+      "status": "持续大幅流入",
+      "price": 270.95
+    },
+    {
+      "name": "中瓷电子",
+      "code": "sz003031",
+      "pct5d": 12.27,
+      "netFlow5d": 2.98545091,
+      "netFlow1d": 2.64515924,
+      "status": "持续大幅流入",
+      "price": 130.08
+    },
+    {
+      "name": "交通银行",
+      "code": "sh601328",
+      "pct5d": -0.43,
+      "netFlow5d": 2.93446146,
+      "netFlow1d": 0.67518769,
+      "status": "持续大幅流入",
+      "price": 6.88
+    },
+    {
+      "name": "中国石油",
+      "code": "sh601857",
+      "pct5d": -1.02,
+      "netFlow5d": 2.66017496,
+      "netFlow1d": 1.12609024,
+      "status": "持续大幅流入",
+      "price": 10.66
+    },
+    {
+      "name": "陇神戎发",
+      "code": "sz300534",
+      "pct5d": 15.03,
+      "netFlow5d": 2.52649406,
+      "netFlow1d": -0.24235873,
+      "status": "持续大幅流入",
+      "price": 18.9
+    },
+    {
+      "name": "中石科技",
+      "code": "sz300684",
+      "pct5d": 30.29,
+      "netFlow5d": 2.45196496,
+      "netFlow1d": 1.36592541,
+      "status": "持续大幅流入",
+      "price": 67.36
+    },
+    {
+      "name": "金博股份",
+      "code": "sh688598",
+      "pct5d": 21.98,
+      "netFlow5d": 1.39311968,
+      "netFlow1d": 0.72154636,
+      "status": "持续大幅流入",
+      "price": 37.02
+    },
+    {
+      "name": "华钰矿业",
+      "code": "sh601020",
+      "pct5d": 3.74,
+      "netFlow5d": 1.15674368,
+      "netFlow1d": -0.20899396,
+      "status": "持续大幅流入",
+      "price": 21.94
+    },
+    {
+      "name": "恩捷股份",
+      "code": "sz002812",
+      "pct5d": 5.31,
+      "netFlow5d": 1.15643919,
+      "netFlow1d": 0.39390762,
+      "status": "持续大幅流入",
+      "price": 56.55
+    },
+    {
+      "name": "近岸蛋白",
+      "code": "sh688137",
+      "pct5d": 48.93,
+      "netFlow5d": 1.01948005,
+      "netFlow1d": 0.5445394,
+      "status": "持续大幅流入",
+      "price": 69.58
+    },
+    {
+      "name": "博济医药",
+      "code": "sz300404",
+      "pct5d": 59.08,
+      "netFlow5d": 0.78214584,
+      "netFlow1d": 0.74619061,
+      "status": "温和流入",
+      "price": 17.34
+    },
+    {
+      "name": "三力制药",
+      "code": "sh603439",
+      "pct5d": 20.91,
+      "netFlow5d": 0.71203255,
+      "netFlow1d": 0.40006456,
+      "status": "温和流入",
+      "price": 13.53
+    }
+  ],
+  "flowC3Data": [
+    {
+      "name": "中材科技",
+      "code": "sz002080",
+      "pct": 7.48,
+      "total3d": 10.76942389,
+      "netFlow1d": 0.86393041,
+      "price": 59.93
+    },
+    {
+      "name": "贵州茅台",
+      "code": "sh600519",
+      "pct": -0.98,
+      "total3d": 8.90154098,
+      "netFlow1d": 2.16461681,
+      "price": 1341.99
+    },
+    {
+      "name": "寒武纪",
+      "code": "sh688256",
+      "pct": -1.13,
+      "total3d": 5.53476842,
+      "netFlow1d": 0.45350387,
+      "price": 1093
+    },
+    {
+      "name": "格力电器",
+      "code": "sz000651",
+      "pct": -0.84,
+      "total3d": 4.04061628,
+      "netFlow1d": 1.18975183,
+      "price": 39.9
+    },
+    {
+      "name": "通威股份",
+      "code": "sh600438",
+      "pct": -0.7,
+      "total3d": 3.79804276,
+      "netFlow1d": 0.14493262,
+      "price": 12.8
+    },
+    {
+      "name": "TCL中环",
+      "code": "sz002129",
+      "pct": 0.21,
+      "total3d": 3.2885838,
+      "netFlow1d": 0.1134537,
+      "price": 9.34
+    },
+    {
+      "name": "圣邦股份",
+      "code": "sz300661",
+      "pct": 3.62,
+      "total3d": 3.09149685,
+      "netFlow1d": 2.11828614,
+      "price": 123
+    },
+    {
+      "name": "交通银行",
+      "code": "sh601328",
+      "pct": -0.72,
+      "total3d": 2.25927377,
+      "netFlow1d": 0.67518769,
+      "price": 6.88
+    },
+    {
+      "name": "中国石油",
+      "code": "sh601857",
+      "pct": 0.95,
+      "total3d": 1.53408472,
+      "netFlow1d": 1.12609024,
+      "price": 10.66
+    },
+    {
+      "name": "中石科技",
+      "code": "sz300684",
+      "pct": 20.01,
+      "total3d": 1.08603955,
+      "netFlow1d": 1.36592541,
+      "price": 67.36
+    },
+    {
+      "name": "恩捷股份",
+      "code": "sz002812",
+      "pct": 0.44,
+      "total3d": 0.76253157,
+      "netFlow1d": 0.39390762,
+      "price": 56.55
+    },
+    {
+      "name": "金博股份",
+      "code": "sh688598",
+      "pct": 13.56,
+      "total3d": 0.67157332,
+      "netFlow1d": 0.72154636,
+      "price": 37.02
+    },
+    {
+      "name": "海螺水泥",
+      "code": "sh600585",
+      "pct": -0.74,
+      "total3d": 0.62036309,
+      "netFlow1d": 0.07547166,
+      "price": 17.36
+    },
+    {
+      "name": "炬光科技",
+      "code": "sh688167",
+      "pct": 5.9,
+      "total3d": 0.59998353,
+      "netFlow1d": 2.44752567,
+      "price": 270.95
+    },
+    {
+      "name": "近岸蛋白",
+      "code": "sh688137",
+      "pct": 8.72,
+      "total3d": 0.47494065,
+      "netFlow1d": 0.5445394,
+      "price": 69.58
+    },
+    {
+      "name": "中瓷电子",
+      "code": "sz003031",
+      "pct": 10,
+      "total3d": 0.34029167,
+      "netFlow1d": 2.64515924,
+      "price": 130.08
+    },
+    {
+      "name": "三力制药",
+      "code": "sh603439",
+      "pct": 4.64,
+      "total3d": 0.31196799,
+      "netFlow1d": 0.40006456,
+      "price": 13.53
+    },
+    {
+      "name": "迅游科技",
+      "code": "sz300467",
+      "pct": 7.55,
+      "total3d": 0.17789904,
+      "netFlow1d": 0.22334774,
+      "price": 38.32
+    },
+    {
+      "name": "神奇制药",
+      "code": "sh600613",
+      "pct": 9.95,
+      "total3d": 0.14218038,
+      "netFlow1d": 0.38913873,
+      "price": 6.41
+    },
+    {
+      "name": "中航光电",
+      "code": "sz002179",
+      "pct": 1.72,
+      "total3d": 0.13700099,
+      "netFlow1d": 0.19377538,
+      "price": 36.08
+    }
+  ],
+  "flowC5Data": [
+    {
+      "name": "中材科技",
+      "code": "sz002080",
+      "pct": 7.48,
+      "total5d": 11.6333543,
+      "netFlow1d": 0.86393041,
+      "price": 59.93
+    },
+    {
+      "name": "贵州茅台",
+      "code": "sh600519",
+      "pct": -0.98,
+      "total5d": 11.06615779,
+      "netFlow1d": 2.16461681,
+      "price": 1341.99
+    },
+    {
+      "name": "寒武纪",
+      "code": "sh688256",
+      "pct": -1.13,
+      "total5d": 5.98827229,
+      "netFlow1d": 0.45350387,
+      "price": 1093
+    },
+    {
+      "name": "格力电器",
+      "code": "sz000651",
+      "pct": -0.84,
+      "total5d": 5.23036811,
+      "netFlow1d": 1.18975183,
+      "price": 39.9
+    },
+    {
+      "name": "圣邦股份",
+      "code": "sz300661",
+      "pct": 3.62,
+      "total5d": 5.20978299,
+      "netFlow1d": 2.11828614,
+      "price": 123
+    },
+    {
+      "name": "通威股份",
+      "code": "sh600438",
+      "pct": -0.7,
+      "total5d": 3.94297538,
+      "netFlow1d": 0.14493262,
+      "price": 12.8
+    },
+    {
+      "name": "TCL中环",
+      "code": "sz002129",
+      "pct": 0.21,
+      "total5d": 3.4020375,
+      "netFlow1d": 0.1134537,
+      "price": 9.34
+    },
+    {
+      "name": "炬光科技",
+      "code": "sh688167",
+      "pct": 5.9,
+      "total5d": 3.0475092,
+      "netFlow1d": 2.44752567,
+      "price": 270.95
+    },
+    {
+      "name": "中瓷电子",
+      "code": "sz003031",
+      "pct": 10,
+      "total5d": 2.98545091,
+      "netFlow1d": 2.64515924,
+      "price": 130.08
+    },
+    {
+      "name": "交通银行",
+      "code": "sh601328",
+      "pct": -0.72,
+      "total5d": 2.93446146,
+      "netFlow1d": 0.67518769,
+      "price": 6.88
+    },
+    {
+      "name": "中国石油",
+      "code": "sh601857",
+      "pct": 0.95,
+      "total5d": 2.66017496,
+      "netFlow1d": 1.12609024,
+      "price": 10.66
+    },
+    {
+      "name": "中石科技",
+      "code": "sz300684",
+      "pct": 20.01,
+      "total5d": 2.45196496,
+      "netFlow1d": 1.36592541,
+      "price": 67.36
+    },
+    {
+      "name": "金博股份",
+      "code": "sh688598",
+      "pct": 13.56,
+      "total5d": 1.39311968,
+      "netFlow1d": 0.72154636,
+      "price": 37.02
+    },
+    {
+      "name": "恩捷股份",
+      "code": "sz002812",
+      "pct": 0.44,
+      "total5d": 1.15643919,
+      "netFlow1d": 0.39390762,
+      "price": 56.55
+    },
+    {
+      "name": "近岸蛋白",
+      "code": "sh688137",
+      "pct": 8.72,
+      "total5d": 1.01948005,
+      "netFlow1d": 0.5445394,
+      "price": 69.58
+    },
+    {
+      "name": "博济医药",
+      "code": "sz300404",
+      "pct": 20,
+      "total5d": 0.78214584,
+      "netFlow1d": 0.74619061,
+      "price": 17.34
+    },
+    {
+      "name": "三力制药",
+      "code": "sh603439",
+      "pct": 4.64,
+      "total5d": 0.71203255,
+      "netFlow1d": 0.40006456,
+      "price": 13.53
+    },
+    {
+      "name": "海螺水泥",
+      "code": "sh600585",
+      "pct": -0.74,
+      "total5d": 0.69583475,
+      "netFlow1d": 0.07547166,
+      "price": 17.36
+    },
+    {
+      "name": "神奇制药",
+      "code": "sh600613",
+      "pct": 9.95,
+      "total5d": 0.53131911,
+      "netFlow1d": 0.38913873,
+      "price": 6.41
+    },
+    {
+      "name": "迅游科技",
+      "code": "sz300467",
+      "pct": 7.55,
+      "total5d": 0.40124678,
+      "netFlow1d": 0.22334774,
+      "price": 38.32
+    }
+  ],
+  "lhbData": [
+    {
+      "rank": 1,
+      "name": "炬光科技",
+      "code": "sh688167",
+      "pct": 5.9,
+      "netBuy": 0,
+      "days": 3
+    },
+    {
+      "rank": 2,
+      "name": "中国稀土",
+      "code": "sz000831",
+      "pct": 10,
+      "netBuy": 2.28,
+      "days": 1
+    },
+    {
+      "rank": 3,
+      "name": "网宿科技",
+      "code": "sz300017",
+      "pct": 20.01,
+      "netBuy": 1.45,
+      "days": 1
+    },
+    {
+      "rank": 4,
+      "name": "博济医药",
+      "code": "sz300404",
+      "pct": 20,
+      "netBuy": 1.7,
+      "days": 3
+    },
+    {
+      "rank": 5,
+      "name": "托伦斯",
+      "code": "sz301583",
+      "pct": 4.35,
+      "netBuy": 1.45,
+      "days": 1
+    },
+    {
+      "rank": 6,
+      "name": "中瓷电子",
+      "code": "sz003031",
+      "pct": 10,
+      "netBuy": 9623.08,
+      "days": 1
+    },
+    {
+      "rank": 7,
+      "name": "北京文化",
+      "code": "sz000802",
+      "pct": -5.43,
+      "netBuy": 1.13,
+      "days": 1
+    },
+    {
+      "rank": 8,
+      "name": "陇神戎发",
+      "code": "sz300534",
+      "pct": -0.11,
+      "netBuy": 2.06,
+      "days": 1
+    },
+    {
+      "rank": 9,
+      "name": "经纬辉开",
+      "code": "sz300120",
+      "pct": 19.95,
+      "netBuy": 5661.36,
+      "days": 3
+    },
+    {
+      "rank": 12,
+      "name": "近岸蛋白",
+      "code": "sh688137",
+      "pct": 8.72,
+      "netBuy": 0,
+      "days": 3
+    }
+  ],
+  "techIndicators": {
+    "macdDif": -4.68,
+    "macdDea": -22.33,
+    "macdHist": 35.29,
+    "kdjK": 80.72,
+    "kdjD": 81.6,
+    "kdjJ": 78.97,
+    "rsi6": 57.55,
+    "rsi12": 52.85,
+    "rsi24": 48.83,
+    "ma5": 3940.3,
+    "ma20": 3870.39,
+    "bollUp": 3979.98
+  },
+  "indexChart": {
+    "daily": [
+      {
+        "date": "2026-02-13",
+        "open": 4115.92,
+        "close": 4082.07,
+        "high": 4123.84,
+        "low": 4079.77,
+        "volume": 5007995,
+        "amount": 846808340000
+      },
+      {
+        "date": "2026-02-24",
+        "open": 4129.13,
+        "close": 4117.41,
+        "high": 4131.55,
+        "low": 4105.94,
+        "volume": 5663222,
+        "amount": 938611380000
+      },
+      {
+        "date": "2026-02-25",
+        "open": 4123.78,
+        "close": 4147.23,
+        "high": 4167.84,
+        "low": 4122.7,
+        "volume": 7247872,
+        "amount": 1085969560000
+      },
+      {
+        "date": "2026-02-26",
+        "open": 4151.07,
+        "close": 4146.63,
+        "high": 4152.19,
+        "low": 4127.15,
+        "volume": 6517028,
+        "amount": 1067198720000
+      },
+      {
+        "date": "2026-02-27",
+        "open": 4128.9,
+        "close": 4162.88,
+        "high": 4166.23,
+        "low": 4128.36,
+        "volume": 6820476,
+        "amount": 1072367830000
+      },
+      {
+        "date": "2026-03-02",
+        "open": 4151.8,
+        "close": 4182.59,
+        "high": 4188.77,
+        "low": 4131.37,
+        "volume": 8615792,
+        "amount": 1345892470000
+      },
+      {
+        "date": "2026-03-03",
+        "open": 4189.41,
+        "close": 4122.68,
+        "high": 4197.23,
+        "low": 4116.01,
+        "volume": 9211392,
+        "amount": 1425790200000
+      },
+      {
+        "date": "2026-03-04",
+        "open": 4087.63,
+        "close": 4082.47,
+        "high": 4106.04,
+        "low": 4055.41,
+        "volume": 7651695,
+        "amount": 1113081990000
+      },
+      {
+        "date": "2026-03-05",
+        "open": 4109.78,
+        "close": 4108.57,
+        "high": 4125.62,
+        "low": 4090.62,
+        "volume": 6897465,
+        "amount": 1068043730000
+      },
+      {
+        "date": "2026-03-06",
+        "open": 4085.9,
+        "close": 4124.19,
+        "high": 4129.46,
+        "low": 4085.9,
+        "volume": 6467658,
+        "amount": 978805930000
+      },
+      {
+        "date": "2026-03-09",
+        "open": 4098.7,
+        "close": 4096.6,
+        "high": 4106.53,
+        "low": 4052.55,
+        "volume": 7978036,
+        "amount": 1194106190000
+      },
+      {
+        "date": "2026-03-10",
+        "open": 4098.59,
+        "close": 4123.14,
+        "high": 4123.96,
+        "low": 4098.59,
+        "volume": 6749222,
+        "amount": 1036427210000
+      },
+      {
+        "date": "2026-03-11",
+        "open": 4123.67,
+        "close": 4133.43,
+        "high": 4135.84,
+        "low": 4112.8,
+        "volume": 7077272,
+        "amount": 1063600870000
+      },
+      {
+        "date": "2026-03-12",
+        "open": 4133.2,
+        "close": 4129.1,
+        "high": 4141.65,
+        "low": 4103.16,
+        "volume": 7861512,
+        "amount": 1078215330000
+      },
+      {
+        "date": "2026-03-13",
+        "open": 4117.57,
+        "close": 4095.45,
+        "high": 4134.08,
+        "low": 4086.85,
+        "volume": 7920548,
+        "amount": 1063918170000
+      },
+      {
+        "date": "2026-03-16",
+        "open": 4092.25,
+        "close": 4084.79,
+        "high": 4096.13,
+        "low": 4048.09,
+        "volume": 7322271,
+        "amount": 1037223830000
+      },
+      {
+        "date": "2026-03-17",
+        "open": 4086.3,
+        "close": 4049.91,
+        "high": 4108.4,
+        "low": 4049.58,
+        "volume": 6787712,
+        "amount": 951228130000
+      },
+      {
+        "date": "2026-03-18",
+        "open": 4053.31,
+        "close": 4062.98,
+        "high": 4065.37,
+        "low": 4023.03,
+        "volume": 6238731,
+        "amount": 876327490000
+      },
+      {
+        "date": "2026-03-19",
+        "open": 4028.54,
+        "close": 4006.55,
+        "high": 4042.02,
+        "low": 3994.17,
+        "volume": 6672554,
+        "amount": 935264960000
+      },
+      {
+        "date": "2026-03-20",
+        "open": 4004.57,
+        "close": 3957.05,
+        "high": 4022.7,
+        "low": 3955.71,
+        "volume": 6667984,
+        "amount": 964863110000
+      },
+      {
+        "date": "2026-03-23",
+        "open": 3904.95,
+        "close": 3813.28,
+        "high": 3906.62,
+        "low": 3794.68,
+        "volume": 8047389,
+        "amount": 1086248290000
+      },
+      {
+        "date": "2026-03-24",
+        "open": 3849.63,
+        "close": 3881.28,
+        "high": 3881.42,
+        "low": 3807.99,
+        "volume": 6806220,
+        "amount": 931418840000
+      },
+      {
+        "date": "2026-03-25",
+        "open": 3892.27,
+        "close": 3931.84,
+        "high": 3933.06,
+        "low": 3891.82,
+        "volume": 6883436,
+        "amount": 967854260000
+      },
+      {
+        "date": "2026-03-26",
+        "open": 3924.96,
+        "close": 3889.08,
+        "high": 3937.1,
+        "low": 3880.57,
+        "volume": 6159740,
+        "amount": 848361340000
+      },
+      {
+        "date": "2026-03-27",
+        "open": 3852.09,
+        "close": 3913.72,
+        "high": 3924.11,
+        "low": 3852.09,
+        "volume": 5613430,
+        "amount": 799696430000
+      },
+      {
+        "date": "2026-03-30",
+        "open": 3884.28,
+        "close": 3923.29,
+        "high": 3924.29,
+        "low": 3872.78,
+        "volume": 5955895,
+        "amount": 839822430000
+      },
+      {
+        "date": "2026-03-31",
+        "open": 3924.07,
+        "close": 3891.86,
+        "high": 3948.81,
+        "low": 3891.86,
+        "volume": 6067050,
+        "amount": 891945340000
+      },
+      {
+        "date": "2026-04-01",
+        "open": 3939.57,
+        "close": 3948.55,
+        "high": 3955.94,
+        "low": 3929.92,
+        "volume": 5646116,
+        "amount": 897278210000
+      },
+      {
+        "date": "2026-04-02",
+        "open": 3940.8,
+        "close": 3919.29,
+        "high": 3952.58,
+        "low": 3900.12,
+        "volume": 5442128,
+        "amount": 811896570000
+      },
+      {
+        "date": "2026-04-03",
+        "open": 3927.59,
+        "close": 3880.1,
+        "high": 3929.53,
+        "low": 3871.3,
+        "volume": 4926991,
+        "amount": 713830330000
+      },
+      {
+        "date": "2026-04-07",
+        "open": 3884.15,
+        "close": 3890.16,
+        "high": 3902.61,
+        "low": 3875.68,
+        "volume": 4736151,
+        "amount": 723905840000
+      },
+      {
+        "date": "2026-04-08",
+        "open": 3930.25,
+        "close": 3995,
+        "high": 3995,
+        "low": 3926.25,
+        "volume": 6441354,
+        "amount": 1074211700000
+      },
+      {
+        "date": "2026-04-09",
+        "open": 3967.63,
+        "close": 3966.17,
+        "high": 3979.13,
+        "low": 3955.25,
+        "volume": 5415698,
+        "amount": 902481840000
+      },
+      {
+        "date": "2026-04-10",
+        "open": 3985.46,
+        "close": 3986.22,
+        "high": 4011.02,
+        "low": 3979.81,
+        "volume": 5464155,
+        "amount": 955664110000
+      },
+      {
+        "date": "2026-04-13",
+        "open": 3971.2,
+        "close": 3988.56,
+        "high": 3991.26,
+        "low": 3966.2,
+        "volume": 5457818,
+        "amount": 919436480000
+      },
+      {
+        "date": "2026-04-14",
+        "open": 4006.73,
+        "close": 4026.63,
+        "high": 4026.63,
+        "low": 3992.41,
+        "volume": 5702590,
+        "amount": 998435130000
+      },
+      {
+        "date": "2026-04-15",
+        "open": 4039.47,
+        "close": 4027.21,
+        "high": 4050.62,
+        "low": 4020.9,
+        "volume": 5694586,
+        "amount": 1028851870000
+      },
+      {
+        "date": "2026-04-16",
+        "open": 4030.14,
+        "close": 4055.55,
+        "high": 4057.83,
+        "low": 4028.91,
+        "volume": 5458770,
+        "amount": 976565490000
+      },
+      {
+        "date": "2026-04-17",
+        "open": 4043.38,
+        "close": 4051.43,
+        "high": 4058.6,
+        "low": 4038.43,
+        "volume": 5487914,
+        "amount": 1013520660000
+      },
+      {
+        "date": "2026-04-20",
+        "open": 4053.37,
+        "close": 4082.13,
+        "high": 4083.19,
+        "low": 4051.69,
+        "volume": 5898414,
+        "amount": 1084578010000
+      },
+      {
+        "date": "2026-04-21",
+        "open": 4075.85,
+        "close": 4085.08,
+        "high": 4086.64,
+        "low": 4062.13,
+        "volume": 5766895,
+        "amount": 1033349020000
+      },
+      {
+        "date": "2026-04-22",
+        "open": 4074.81,
+        "close": 4106.26,
+        "high": 4106.84,
+        "low": 4074.68,
+        "volume": 5824663,
+        "amount": 1093625890000
+      },
+      {
+        "date": "2026-04-23",
+        "open": 4110.79,
+        "close": 4093.25,
+        "high": 4114.84,
+        "low": 4070.46,
+        "volume": 6711661,
+        "amount": 1234396210000
+      },
+      {
+        "date": "2026-04-24",
+        "open": 4081.03,
+        "close": 4079.9,
+        "high": 4092.61,
+        "low": 4061.15,
+        "volume": 6050318,
+        "amount": 1143000200000
+      },
+      {
+        "date": "2026-04-27",
+        "open": 4074.81,
+        "close": 4086.34,
+        "high": 4092.83,
+        "low": 4071.08,
+        "volume": 5899509,
+        "amount": 1136051920000
+      },
+      {
+        "date": "2026-04-28",
+        "open": 4076.14,
+        "close": 4078.64,
+        "high": 4090.2,
+        "low": 4062.87,
+        "volume": 6005075,
+        "amount": 1113955560000
+      },
+      {
+        "date": "2026-04-29",
+        "open": 4061.82,
+        "close": 4107.51,
+        "high": 4112.15,
+        "low": 4061.82,
+        "volume": 6142215,
+        "amount": 1126615370000
+      },
+      {
+        "date": "2026-04-30",
+        "open": 4107.3,
+        "close": 4112.16,
+        "high": 4118.76,
+        "low": 4100.97,
+        "volume": 6569127,
+        "amount": 1276194740000
+      },
+      {
+        "date": "2026-05-06",
+        "open": 4135.45,
+        "close": 4160.17,
+        "high": 4166.15,
+        "low": 4129.91,
+        "volume": 7011775,
+        "amount": 1465903190000
+      },
+      {
+        "date": "2026-05-07",
+        "open": 4168.45,
+        "close": 4180.09,
+        "high": 4180.21,
+        "low": 4163.14,
+        "volume": 6855742,
+        "amount": 1359099510000
+      },
+      {
+        "date": "2026-05-08",
+        "open": 4163.85,
+        "close": 4179.95,
+        "high": 4183.06,
+        "low": 4154.25,
+        "volume": 6970191,
+        "amount": 1331673070000
+      },
+      {
+        "date": "2026-05-11",
+        "open": 4201.35,
+        "close": 4225.02,
+        "high": 4229.58,
+        "low": 4186.08,
+        "volume": 7627363,
+        "amount": 1584366750000
+      },
+      {
+        "date": "2026-05-12",
+        "open": 4229.28,
+        "close": 4214.49,
+        "high": 4230.18,
+        "low": 4199.34,
+        "volume": 7189840,
+        "amount": 1465272590000
+      },
+      {
+        "date": "2026-05-13",
+        "open": 4192.31,
+        "close": 4242.57,
+        "high": 4245.07,
+        "low": 4192.31,
+        "volume": 7050187,
+        "amount": 1447463950000
+      },
+      {
+        "date": "2026-05-14",
+        "open": 4256.16,
+        "close": 4177.92,
+        "high": 4258.86,
+        "low": 4177.92,
+        "volume": 7642350,
+        "amount": 1498116800000
+      },
+      {
+        "date": "2026-05-15",
+        "open": 4174.18,
+        "close": 4135.39,
+        "high": 4191.81,
+        "low": 4114.09,
+        "volume": 7331624,
+        "amount": 1519240030000
+      },
+      {
+        "date": "2026-05-18",
+        "open": 4120.14,
+        "close": 4131.53,
+        "high": 4145.66,
+        "low": 4108.6,
+        "volume": 6272331,
+        "amount": 1315084200000
+      },
+      {
+        "date": "2026-05-19",
+        "open": 4122.96,
+        "close": 4169.54,
+        "high": 4170.29,
+        "low": 4107.99,
+        "volume": 6176111,
+        "amount": 1306522480000
+      },
+      {
+        "date": "2026-05-20",
+        "open": 4152.7,
+        "close": 4162.18,
+        "high": 4169.85,
+        "low": 4139.97,
+        "volume": 6241520,
+        "amount": 1358926940000
+      },
+      {
+        "date": "2026-05-21",
+        "open": 4174.38,
+        "close": 4077.28,
+        "high": 4199.53,
+        "low": 4074.22,
+        "volume": 7272187,
+        "amount": 1595726690000
+      },
+      {
+        "date": "2026-05-22",
+        "open": 4096.17,
+        "close": 4112.9,
+        "high": 4120.09,
+        "low": 4067.75,
+        "volume": 5894596,
+        "amount": 1285847520000
+      },
+      {
+        "date": "2026-05-25",
+        "open": 4126.34,
+        "close": 4152.57,
+        "high": 4153.88,
+        "low": 4119.8,
+        "volume": 6159309,
+        "amount": 1445655380000
+      },
+      {
+        "date": "2026-05-26",
+        "open": 4137.32,
+        "close": 4145.37,
+        "high": 4150.29,
+        "low": 4104.46,
+        "volume": 6547778,
+        "amount": 1461685380000
+      },
+      {
+        "date": "2026-05-27",
+        "open": 4138.81,
+        "close": 4093.73,
+        "high": 4153.56,
+        "low": 4077.62,
+        "volume": 6604674,
+        "amount": 1473449050000
+      },
+      {
+        "date": "2026-05-28",
+        "open": 4080.3,
+        "close": 4098.64,
+        "high": 4110.78,
+        "low": 4055.83,
+        "volume": 6211800,
+        "amount": 1361325730000
+      },
+      {
+        "date": "2026-05-29",
+        "open": 4110.52,
+        "close": 4068.57,
+        "high": 4112.96,
+        "low": 4055.89,
+        "volume": 7315977,
+        "amount": 1532067350000
+      },
+      {
+        "date": "2026-06-01",
+        "open": 4067.16,
+        "close": 4057.74,
+        "high": 4093.04,
+        "low": 4045.69,
+        "volume": 6760258,
+        "amount": 1319801910000
+      },
+      {
+        "date": "2026-06-02",
+        "open": 4061.46,
+        "close": 4075.1,
+        "high": 4089.57,
+        "low": 4032.58,
+        "volume": 6422447,
+        "amount": 1280966180000
+      },
+      {
+        "date": "2026-06-03",
+        "open": 4068.34,
+        "close": 4083.97,
+        "high": 4107.05,
+        "low": 4059.91,
+        "volume": 6684526,
+        "amount": 1429755840000
+      },
+      {
+        "date": "2026-06-04",
+        "open": 4053.67,
+        "close": 4057.78,
+        "high": 4080.72,
+        "low": 4043.43,
+        "volume": 6211948,
+        "amount": 1274652180000
+      },
+      {
+        "date": "2026-06-05",
+        "open": 4044.83,
+        "close": 4027.74,
+        "high": 4078.93,
+        "low": 4015.06,
+        "volume": 6629186,
+        "amount": 1363887870000
+      },
+      {
+        "date": "2026-06-08",
+        "open": 3938.71,
+        "close": 3959.34,
+        "high": 4007.49,
+        "low": 3927.85,
+        "volume": 6592936,
+        "amount": 1267277240000
+      },
+      {
+        "date": "2026-06-09",
+        "open": 3977.54,
+        "close": 4010.03,
+        "high": 4010.87,
+        "low": 3955.91,
+        "volume": 5765701,
+        "amount": 1173088930000
+      },
+      {
+        "date": "2026-06-10",
+        "open": 3985.12,
+        "close": 3993.23,
+        "high": 4006.31,
+        "low": 3963.44,
+        "volume": 5986947,
+        "amount": 1227070070000
+      },
+      {
+        "date": "2026-06-11",
+        "open": 3979.71,
+        "close": 3987.01,
+        "high": 3997.48,
+        "low": 3958.44,
+        "volume": 5685452,
+        "amount": 1185554610000
+      },
+      {
+        "date": "2026-06-12",
+        "open": 4017.86,
+        "close": 4031.51,
+        "high": 4060.27,
+        "low": 4008.18,
+        "volume": 7431311,
+        "amount": 1537401520000
+      },
+      {
+        "date": "2026-06-15",
+        "open": 4053.58,
+        "close": 4096.47,
+        "high": 4097.17,
+        "low": 4051.07,
+        "volume": 6789078,
+        "amount": 1403586230000
+      },
+      {
+        "date": "2026-06-16",
+        "open": 4094.21,
+        "close": 4091.89,
+        "high": 4103.93,
+        "low": 4077.87,
+        "volume": 6156683,
+        "amount": 1369612990000
+      },
+      {
+        "date": "2026-06-17",
+        "open": 4074.29,
+        "close": 4108.08,
+        "high": 4109.96,
+        "low": 4073.73,
+        "volume": 6080774,
+        "amount": 1403145910000
+      },
+      {
+        "date": "2026-06-18",
+        "open": 4094.23,
+        "close": 4090.48,
+        "high": 4117.45,
+        "low": 4080.29,
+        "volume": 6581161,
+        "amount": 1560473970000
+      },
+      {
+        "date": "2026-06-22",
+        "open": 4093.95,
+        "close": 4163.1,
+        "high": 4164.42,
+        "low": 4070.17,
+        "volume": 7436994,
+        "amount": 1704000420000
+      },
+      {
+        "date": "2026-06-23",
+        "open": 4153.59,
+        "close": 4106.25,
+        "high": 4175.35,
+        "low": 4085.59,
+        "volume": 7090039,
+        "amount": 1594542360000
+      },
+      {
+        "date": "2026-06-24",
+        "open": 4090.1,
+        "close": 4110.81,
+        "high": 4117.28,
+        "low": 4075.49,
+        "volume": 6445275,
+        "amount": 1514193290000
+      },
+      {
+        "date": "2026-06-25",
+        "open": 4103.48,
+        "close": 4120.28,
+        "high": 4133.1,
+        "low": 4093.01,
+        "volume": 6704599,
+        "amount": 1618996560000
+      },
+      {
+        "date": "2026-06-26",
+        "open": 4098.69,
+        "close": 4027.26,
+        "high": 4099.78,
+        "low": 4007.86,
+        "volume": 6601087,
+        "amount": 1621195710000
+      },
+      {
+        "date": "2026-06-29",
+        "open": 4026.69,
+        "close": 4073.9,
+        "high": 4075.33,
+        "low": 3992.55,
+        "volume": 6591999,
+        "amount": 1666220370000
+      },
+      {
+        "date": "2026-06-30",
+        "open": 4058.17,
+        "close": 4094.4,
+        "high": 4097.42,
+        "low": 4052.17,
+        "volume": 5984122,
+        "amount": 1530325960000
+      },
+      {
+        "date": "2026-07-01",
+        "open": 4090.76,
+        "close": 4112.45,
+        "high": 4143.31,
+        "low": 4087.54,
+        "volume": 6723318,
+        "amount": 1698487570000
+      },
+      {
+        "date": "2026-07-02",
+        "open": 4054.09,
+        "close": 4028.9,
+        "high": 4093.68,
+        "low": 4019.21,
+        "volume": 6562336,
+        "amount": 1577183730000
+      },
+      {
+        "date": "2026-07-03",
+        "open": 4031.34,
+        "close": 4043.64,
+        "high": 4073.88,
+        "low": 4027.26,
+        "volume": 6020097,
+        "amount": 1465563100000
+      },
+      {
+        "date": "2026-07-06",
+        "open": 4059.19,
+        "close": 4041.24,
+        "high": 4060.07,
+        "low": 4005.41,
+        "volume": 5903649,
+        "amount": 1432112820000
+      },
+      {
+        "date": "2026-07-07",
+        "open": 4019.49,
+        "close": 3990.24,
+        "high": 4028.51,
+        "low": 3971.71,
+        "volume": 5144531,
+        "amount": 1196371090000
+      },
+      {
+        "date": "2026-07-08",
+        "open": 3996.81,
+        "close": 3970.88,
+        "high": 4016.03,
+        "low": 3967.91,
+        "volume": 4962294,
+        "amount": 1192355800000
+      },
+      {
+        "date": "2026-07-09",
+        "open": 3977.55,
+        "close": 4036.59,
+        "high": 4040.54,
+        "low": 3938.88,
+        "volume": 5530640,
+        "amount": 1364176550000
+      },
+      {
+        "date": "2026-07-10",
+        "open": 4031.54,
+        "close": 3996.16,
+        "high": 4074.83,
+        "low": 3995.81,
+        "volume": 6274501,
+        "amount": 1563108690000
+      },
+      {
+        "date": "2026-07-13",
+        "open": 3966.02,
+        "close": 3913.79,
+        "high": 3983.05,
+        "low": 3900.67,
+        "volume": 5909074,
+        "amount": 1334871930000
+      },
+      {
+        "date": "2026-07-14",
+        "open": 3909.27,
+        "close": 3967.13,
+        "high": 3967.13,
+        "low": 3869.3,
+        "volume": 5799821,
+        "amount": 1271796840000
+      },
+      {
+        "date": "2026-07-15",
+        "open": 3963.73,
+        "close": 3955.58,
+        "high": 3981.67,
+        "low": 3943.7,
+        "volume": 5762095,
+        "amount": 1226298270000
+      },
+      {
+        "date": "2026-07-16",
+        "open": 3912.38,
+        "close": 3882.41,
+        "high": 3940.45,
+        "low": 3867.6,
+        "volume": 5352819,
+        "amount": 1124208170000
+      },
+      {
+        "date": "2026-07-17",
+        "open": 3865.32,
+        "close": 3764.15,
+        "high": 3869.21,
+        "low": 3745.17,
+        "volume": 6504510,
+        "amount": 1246445450000
+      },
+      {
+        "date": "2026-07-20",
+        "open": 3791.66,
+        "close": 3796.28,
+        "high": 3831.66,
+        "low": 3741.11,
+        "volume": 7092341,
+        "amount": 1294651900000
+      },
+      {
+        "date": "2026-07-21",
+        "open": 3812.16,
+        "close": 3864.37,
+        "high": 3864.6,
+        "low": 3743.36,
+        "volume": 7350219,
+        "amount": 1396517620000
+      },
+      {
+        "date": "2026-07-22",
+        "open": 3839.67,
+        "close": 3867.03,
+        "high": 3884.44,
+        "low": 3839.67,
+        "volume": 6142552,
+        "amount": 1258148130000
+      },
+      {
+        "date": "2026-07-23",
+        "open": 3868.09,
+        "close": 3876.78,
+        "high": 3878.83,
+        "low": 3851.71,
+        "volume": 5621226,
+        "amount": 1025875520000
+      },
+      {
+        "date": "2026-07-24",
+        "open": 3853.63,
+        "close": 3814.2,
+        "high": 3861.04,
+        "low": 3808.64,
+        "volume": 5082039,
+        "amount": 915366400000
+      },
+      {
+        "date": "2026-07-27",
+        "open": 3808.9,
+        "close": 3858.25,
+        "high": 3858.31,
+        "low": 3793.45,
+        "volume": 5048795,
+        "amount": 1031312140000
+      },
+      {
+        "date": "2026-07-28",
+        "open": 3823.13,
+        "close": 3813.31,
+        "high": 3844.01,
+        "low": 3797.37,
+        "volume": 4948291,
+        "amount": 949683080000
+      },
+      {
+        "date": "2026-07-29",
+        "open": 3823.29,
+        "close": 3828.47,
+        "high": 3845.77,
+        "low": 3782.48,
+        "volume": 5712264,
+        "amount": 1087407760000
+      },
+      {
+        "date": "2026-07-30",
+        "open": 3812.11,
+        "close": 3804.69,
+        "high": 3839.34,
+        "low": 3767.5,
+        "volume": 5922989,
+        "amount": 1106477270000
+      },
+      {
+        "date": "2026-07-31",
+        "open": 3833.54,
+        "close": 3832.26,
+        "high": 3847.09,
+        "low": 3822.37,
+        "volume": 5975294,
+        "amount": 1187681550000
+      },
+      {
+        "date": "2026-08-03",
+        "open": 3812.61,
+        "close": 3809.66,
+        "high": 3827.64,
+        "low": 3797.64,
+        "volume": 5245170,
+        "amount": 952256890000
+      },
+      {
+        "date": "2026-08-04",
+        "open": 3816.37,
+        "close": 3822.28,
+        "high": 3831.94,
+        "low": 3799.52,
+        "volume": 5403249,
+        "amount": 1008382540000
+      },
+      {
+        "date": "2026-08-05",
+        "open": 3815.12,
+        "close": 3878.43,
+        "high": 3884.4,
+        "low": 3815.12,
+        "volume": 5921551,
+        "amount": 1208723020000
+      },
+      {
+        "date": "2026-08-06",
+        "open": 3864.27,
+        "close": 3900.35,
+        "high": 3902.05,
+        "low": 3864.27,
+        "volume": 5885553,
+        "amount": 1166818680000
+      },
+      {
+        "date": "2026-08-07",
+        "open": 3896.49,
+        "close": 3940.04,
+        "high": 3940.93,
+        "low": 3885.62,
+        "volume": 5649886,
+        "amount": 1209543570000
+      },
+      {
+        "date": "2026-08-10",
+        "open": 3943.82,
+        "close": 3966.59,
+        "high": 3967.59,
+        "low": 3938.63,
+        "volume": 5421181,
+        "amount": 1166893280000
+      },
+      {
+        "date": "2026-08-11",
+        "open": 3950.71,
+        "close": 3934.09,
+        "high": 3966.39,
+        "low": 3930.64,
+        "volume": 5294909,
+        "amount": 1066737090000
+      },
+      {
+        "date": "2026-08-12",
+        "open": 3933.55,
+        "close": 3946.68,
+        "high": 3950.62,
+        "low": 3927.55,
+        "volume": 5032570,
+        "amount": 986122390000
+      },
+      {
+        "date": "2026-08-13",
+        "open": 3957.16,
+        "close": 3926.96,
+        "high": 3968.48,
+        "low": 3924.64,
+        "volume": 5727937,
+        "amount": 1164203070000
+      },
+      {
+        "date": "2026-08-14",
+        "open": 3930.02,
+        "close": 3927.18,
+        "high": 3932.64,
+        "low": 3903.7,
+        "volume": 4995256,
+        "amount": 990371920000
+      }
+    ],
+    "quote": {
+      "date": "2026-08-14",
+      "close": 3927.18,
+      "prevClose": 3926.96,
+      "change": 0.22,
+      "pct": 0.01,
+      "open": 3930.02,
+      "high": 3932.64,
+      "low": 3903.7,
+      "amount": 9903.7192
+    }
+  },
+  "recommendations": null,
+  "review": null
+};
+
+// ===== State =====
+let pageData = null;
+let charts = {};
+
+// ===== Helpers =====
+function pctText(v) { return v >= 0 ? `+${v.toFixed(2)}%` : `${v.toFixed(2)}%`; }
+function pctClass(v) { return v >= 0 ? 'up-text' : 'down-text'; }
+function flowText(v) { return v >= 0 ? `+${v.toFixed(2)}亿` : `${v.toFixed(2)}亿`; }
+function flowClass(v) { return v >= 0 ? 'up-text' : 'down-text'; }
+
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `refresh-toast ${type} show`;
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ===== Chart Init =====
+function initCharts() {
+  charts.limitUp = echarts.init(document.getElementById('limitUpChart'));
+  charts.sector = echarts.init(document.getElementById('sectorChart'));
+  charts.limitDown = echarts.init(document.getElementById('limitDownChart'));
+  charts.indexKline = echarts.init(document.getElementById('indexKlineChart'));
+}
+
+// ===== Render Functions =====
+function renderIndexChart(data) {
+  const ic = data.indexChart;
+  if (!ic) return;
+  // 更新行情数据
+  const q = ic.quote;
+  if (q) {
+    const set = (id, val, cls) => { const el = document.getElementById(id); if (el) { el.textContent = val; el.className = 'iq-value ' + (cls || ''); } };
+    set('iqClose', q.close.toFixed(2), q.pct >= 0 ? 'up-text' : 'down-text');
+    set('iqPct', (q.pct >= 0 ? '+' : '') + q.pct.toFixed(2) + '%', q.pct >= 0 ? 'up-text' : 'down-text');
+    set('iqChange', (q.change >= 0 ? '+' : '') + q.change.toFixed(2), q.change >= 0 ? 'up-text' : 'down-text');
+    set('iqOpen', q.open.toFixed(2));
+    set('iqHigh', q.high.toFixed(2));
+    set('iqLow', q.low.toFixed(2));
+    set('iqAmount', q.amount.toFixed(0) + '亿');
+  }
+  // 渲染K线+成交量
+  if (!charts.indexKline || !ic.daily || ic.daily.length === 0) return;
+  const daily = ic.daily;
+  const show = daily.slice(-60); // 最近60根
+  const dates = show.map(d => d.date);
+  const upColor = '#ef4444', downColor = '#22c55e';
+  const ohlc = show.map(d => {
+    const isUp = d.close >= d.open;
+    return { value: [d.open, d.close, d.low, d.high], itemStyle: { color: isUp ? upColor : downColor, color0: isUp ? downColor : upColor, borderColor: isUp ? upColor : downColor, borderColor0: isUp ? downColor : upColor } };
+  });
+  const vol = show.map(d => {
+    const isUp = d.close >= d.open;
+    return { value: d.volume, itemStyle: { color: isUp ? upColor + '70' : downColor + '70' } };
+  });
+  charts.indexKline.setOption({
+    tooltip: { trigger: 'axis', backgroundColor: 'rgba(10,14,23,0.95)', borderColor: '#2a3548', textStyle: { color: '#e1e7ef' },
+      axisPointer: { type: 'cross' } },
+    grid: [
+      { left: '8%', right: '4%', top: '4%', height: '58%' },
+      { left: '8%', right: '4%', top: '70%', height: '22%' }
+    ],
+    xAxis: [
+      { type: 'category', data: dates, scale: true, boundaryGap: false, splitLine: { show: false }, axisLabel: { color: '#5a6478', fontSize: 11 } },
+      { type: 'category', gridIndex: 1, data: dates, scale: true, boundaryGap: false, splitLine: { show: false }, axisLabel: { show: false } }
+    ],
+    yAxis: [
+      { scale: true, splitLine: { lineStyle: { color: 'rgba(42,53,72,0.3)' } }, axisLabel: { color: '#5a6478', fontSize: 11 } },
+      { gridIndex: 1, splitNumber: 2, splitLine: { lineStyle: { color: 'rgba(42,53,72,0.3)' } }, axisLabel: { color: '#5a6478', fontSize: 10, formatter: v => (v/1e8).toFixed(1) + '亿' } }
+    ],
+    series: [
+      { name: '上证K线', type: 'candlestick', data: ohlc, xAxisIndex: 0, yAxisIndex: 0 },
+      { name: '成交量', type: 'bar', data: vol, xAxisIndex: 1, yAxisIndex: 1 }
+    ]
+  });
+}
+
+function renderHeader(data) {
+  const h = data.header || {};
+  const stats = data.stats || {};
+  // 更新头部指数
+  const headerRight = document.querySelector('.header-right');
+  if (headerRight) {
+    const idxVal = headerRight.querySelector('.header-stat .value');
+    if (idxVal && h.shIndex) {
+      idxVal.textContent = h.shIndex.toFixed(2);
+      idxVal.className = 'value ' + (h.shPct >= 0 ? 'up-text' : 'down-text');
+    }
+  }
+  // 更新stat cards
+  const cards = document.querySelectorAll('.stat-card .stat-value');
+  if (cards.length >= 4) {
+    cards[0].textContent = stats.limitUp || 0;
+    cards[0].className = 'stat-value up-text';
+    cards[1].textContent = stats.limitDown || 0;
+    cards[1].className = 'stat-value down-text';
+    if (cards[2]) {
+      cards[2].innerHTML = `<span class="up-text">${stats.upCount || 0}</span> / <span class="down-text">${stats.downCount || 0}</span>`;
+    }
+    if (cards[3]) {
+      cards[3].textContent = stats.upPct || '0%';
+    }
+  }
+  // 更新时间
+  const ut = document.getElementById('updateTime');
+  if (ut && data.updateTime) {
+    ut.textContent = `更新时间: ${data.updateTime}`;
+  }
+}
+
+function renderCharts(data) {
+  // 涨停饼图
+  if (charts.limitUp && data.limitUpSectors) {
+    const total = data.limitUpSectors.reduce((a, b) => a + b.value, 0);
+    charts.limitUp.setOption({
+      series: [{
+        type: 'pie', radius: ['35%', '65%'], center: ['50%', '50%'],
+        data: data.limitUpSectors,
+        label: { color: '#8b95a7', fontSize: 12, formatter: '{b}\n{c}只' },
+        labelLine: { lineStyle: { color: '#2a3548' } },
+        itemStyle: { borderColor: '#0a0e17', borderWidth: 2 }
+      }],
+      graphic: [{ type: 'text', left: 'center', top: 'center', style: { text: `${total}\n涨停`, fill: '#ef4444', fontSize: 24, fontWeight: 'bold', textAlign: 'center' } }]
+    });
+  }
+  // 板块涨幅柱图
+  if (charts.sector && data.sectorRanking) {
+    const names = data.sectorRanking.map(s => s.name).reverse();
+    const pcts = data.sectorRanking.map(s => s.pct).reverse();
+    charts.sector.setOption({
+      tooltip: { trigger: 'axis', backgroundColor: 'rgba(10,14,23,0.95)', borderColor: '#2a3548', textStyle: { color: '#e1e7ef' } },
+      grid: { left: '15%', right: '10%', top: '5%', bottom: '5%' },
+      xAxis: { type: 'value', max: 5, axisLabel: { color: '#5a6478', formatter: '{value}%' }, splitLine: { lineStyle: { color: 'rgba(42,53,72,0.3)' } } },
+      yAxis: { type: 'category', data: names, axisLabel: { color: '#8b95a7', fontSize: 12 }, axisLine: { lineStyle: { color: '#2a3548' } } },
+      series: [{ type: 'bar', data: pcts, barWidth: '55%',
+        itemStyle: { borderRadius: [0, 6, 6, 0], color: function(p) { const c = ['#3b82f6','#778ca3','#ffa502','#a855f7','#ef4444','#06b6d4','#ffd700','#ff6b81','#a855f7','#ef4444']; return c[p.dataIndex % c.length]; } },
+        label: { show: true, position: 'right', color: '#e1e7ef', fontSize: 12, formatter: '+{c}%' }
+      }]
+    });
+  }
+  // 跌停饼图
+  if (charts.limitDown && data.limitDownSectors) {
+    const total = data.limitDownSectors.reduce((a, b) => a + b.value, 0);
+    charts.limitDown.setOption({
+      series: [{
+        type: 'pie', radius: ['35%', '65%'], center: ['50%', '50%'],
+        data: data.limitDownSectors,
+        label: { color: '#8b95a7', fontSize: 12, formatter: '{b}\n{c}只' },
+        labelLine: { lineStyle: { color: '#2a3548' } },
+        itemStyle: { borderColor: '#0a0e17', borderWidth: 2 }
+      }],
+      graphic: [{ type: 'text', left: 'center', top: 'center', style: { text: `${total}\n跌停`, fill: '#22c55e', fontSize: 24, fontWeight: 'bold', textAlign: 'center' } }]
+    });
+  }
+}
+
+function renderMacdTables(data) {
+  // 板块金叉
+  const sBody = document.getElementById('macdSectorBody');
+  if (sBody) {
+    sBody.innerHTML = '';
+    (data.macdSectorData || []).forEach(item => {
+      const st = item.strength === 'strong' ? '<span style="color:#ffd700">强势金叉</span>' : '<span style="color:#06b6d4">金叉</span>';
+      sBody.innerHTML += `<tr><td><span style="color:#8b95a7">${item.sector}</span></td><td class="${pctClass(item.pct)}">${pctText(item.pct)}</td><td style="color:#ffd700;font-weight:600">${item.count}</td><td class="stock-name">${item.topStock}</td><td class="up-text">+${item.maxMacd.toFixed(3)}</td><td>${st}</td></tr>`;
+    });
+  }
+  // 个股金叉
+  const stBody = document.getElementById('macdStockBody');
+  if (stBody) {
+    stBody.innerHTML = '';
+    (data.macdStockData || []).forEach(item => {
+      const st = item.strength === 'strong' ? '<span style="color:#ffd700">强势金叉</span>' : '<span style="color:#06b6d4">金叉</span>';
+      const posColor = item.pricePos === '低位' ? '#22c55e' : '#ffa502';
+      stBody.innerHTML += `<tr><td><span style="color:#8b95a7">${item.sector}</span></td><td class="stock-name">${item.stock}</td><td class="stock-code">${item.code}</td><td class="${pctClass(item.pct)}">${pctText(item.pct)}</td><td style="color:${posColor}">${item.pricePos}</td><td style="color:${item.dif >= 0 ? '#ef4444' : '#22c55e'}">${item.dif.toFixed(3)}</td><td style="color:${item.dea >= 0 ? '#ef4444' : '#22c55e'}">${item.dea.toFixed(3)}</td><td class="up-text">+${item.macd.toFixed(3)}</td><td style="color:#ffd700;font-size:12px">${item.maCross}</td><td>${st}</td></tr>`;
+    });
+  }
+}
+
+function renderFlowTables(data) {
+  // 当日
+  const f1 = document.getElementById('flow1dBody');
+  if (f1) { f1.innerHTML = ''; (data.flow1dData || []).forEach((item, i) => {
+    f1.innerHTML += `<tr><td style="color:#5a6478">${i+1}</td><td class="stock-name">${item.name}</td><td class="stock-code">${item.code}</td><td class="${pctClass(item.pct)}">${pctText(item.pct)}</td><td class="${flowClass(item.netFlow)}">${flowText(item.netFlow)}</td><td>${item.rank}</td><td>${item.inflowRate}</td><td>${item.price.toFixed(2)}</td></tr>`;
+  });}
+  // 近3日
+  const f3 = document.getElementById('flow3dBody');
+  if (f3) { f3.innerHTML = ''; (data.flow3dData || []).forEach((item, i) => {
+    f3.innerHTML += `<tr><td style="color:#5a6478">${i+1}</td><td class="stock-name">${item.name}</td><td class="stock-code">${item.code}</td><td class="${pctClass(item.pct3d)}">${pctText(item.pct3d)}</td><td class="${flowClass(item.netFlow3d)}">${flowText(item.netFlow3d)}</td><td class="${flowClass(item.netFlow1d)}">${flowText(item.netFlow1d)}</td><td>${item.price.toFixed(2)}</td></tr>`;
+  });}
+  // 近5日
+  const f5 = document.getElementById('flow5dBody');
+  if (f5) { f5.innerHTML = ''; (data.flow5dData || []).forEach((item, i) => {
+    const sc = item.netFlow5d >= 0 ? 'style="color:#ef4444"' : 'style="color:#22c55e"';
+    f5.innerHTML += `<tr><td style="color:#5a6478">${i+1}</td><td class="stock-name">${item.name}</td><td class="stock-code">${item.code}</td><td class="${pctClass(item.pct5d)}">${pctText(item.pct5d)}</td><td class="${flowClass(item.netFlow5d)}">${flowText(item.netFlow5d)}</td><td class="${flowClass(item.netFlow1d)}">${flowText(item.netFlow1d)}</td><td ${sc}>${item.status}</td></tr>`;
+  });}
+  // 连续3日
+  const fc3 = document.getElementById('flowC3Body');
+  if (fc3) { fc3.innerHTML = ''; (data.flowC3Data || []).forEach((item, i) => {
+    fc3.innerHTML += `<tr><td style="color:#5a6478">${i+1}</td><td class="stock-name">${item.name}</td><td class="stock-code">${item.code}</td><td class="${pctClass(item.pct)}">${pctText(item.pct)}</td><td class="up-text">+${item.total3d.toFixed(2)}亿</td><td class="${flowClass(item.netFlow1d)}">${flowText(item.netFlow1d)}</td><td>${item.price.toFixed(2)}</td></tr>`;
+  });}
+  // 连续5日
+  const fc5 = document.getElementById('flowC5Body');
+  if (fc5) { fc5.innerHTML = ''; (data.flowC5Data || []).forEach((item, i) => {
+    fc5.innerHTML += `<tr><td style="color:#5a6478">${i+1}</td><td class="stock-name">${item.name}</td><td class="stock-code">${item.code}</td><td class="${pctClass(item.pct)}">${pctText(item.pct)}</td><td class="up-text">+${item.total5d.toFixed(2)}亿</td><td class="${flowClass(item.netFlow1d)}">${flowText(item.netFlow1d)}</td><td>${item.price.toFixed(2)}</td></tr>`;
+  });}
+}
+
+function renderLhbTable(data) {
+  const body = document.getElementById('lhbTableBody');
+  if (!body) return;
+  body.innerHTML = '';
+  (data.lhbData || []).forEach(item => {
+    const nt = item.netBuy > 0 ? `<span class="up-text">${item.netBuy.toFixed(2)}亿</span>` : '<span style="color:#5a6478">0</span>';
+    body.innerHTML += `<tr><td style="color:#5a6478">${item.rank}</td><td class="stock-name">${item.name}</td><td class="stock-code">${item.code}</td><td class="${pctClass(item.pct)}">${pctText(item.pct)}</td><td>${nt}</td><td>${item.days}天</td></tr>`;
+  });
+}
+
+function renderTechIndicators(data) {
+  const t = data.techIndicators || {};
+  const grid = document.querySelector('.tech-grid');
+  if (!grid) return;
+  const items = [
+    { label: 'MACD DIF', value: t.macdDif, cls: t.macdDif >= 0 ? 'up-text' : 'down-text' },
+    { label: 'MACD DEA', value: t.macdDea, cls: t.macdDea >= 0 ? 'up-text' : 'down-text' },
+    { label: 'MACD柱', value: t.macdHist, cls: t.macdHist >= 0 ? 'up-text' : 'down-text', prefix: '+' },
+    { label: 'KDJ K', value: t.kdjK, cls: '' },
+    { label: 'KDJ D', value: t.kdjD, cls: '' },
+    { label: 'KDJ J', value: t.kdjJ, cls: '' },
+    { label: 'RSI6', value: t.rsi6, cls: '' },
+    { label: 'RSI12', value: t.rsi12, cls: '' },
+    { label: 'RSI24', value: t.rsi24, cls: '' },
+    { label: 'MA5', value: t.ma5, cls: '' },
+    { label: 'MA20', value: t.ma20, cls: '' },
+    { label: 'BOLL上轨', value: t.bollUp, cls: '' }
+  ];
+  grid.innerHTML = items.map(it => `<div class="tech-item"><div class="tech-label">${it.label}</div><div class="tech-value ${it.cls}">${it.prefix || ''}${typeof it.value === 'number' ? it.value.toFixed(2) : it.value}</div></div>`).join('');
+}
+
+function renderRecommendations(data) {
+  const grid = document.getElementById('recoGrid');
+  if (!grid || !data.recommendations) return;
+  grid.innerHTML = '';
+  const rankColors = [
+    { bg: 'rgba(255,215,0,0.2)', color: '#ffd700' },
+    { bg: 'rgba(192,192,192,0.2)', color: '#c0c0c0' },
+    { bg: 'rgba(205,127,50,0.2)', color: '#cd7f32' }
+  ];
+  data.recommendations.forEach(r => {
+    const rc = rankColors[r.rank - 1] || rankColors[2];
+    const tagsHtml = (r.tags || []).map(t => `<span class="tag" style="background:${t.bg};color:${t.color}">${t.text}</span>`).join('');
+    grid.innerHTML += `
+    <div class="reco-card">
+      <div class="reco-header">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="reco-rank" style="background:${rc.bg};color:${rc.color}">${r.rank}</div>
+          <div>
+            <div class="reco-name">${r.name}</div>
+            <div class="reco-code">${r.code} | ${r.sector}</div>
+          </div>
+        </div>
+        <div class="reco-price">
+          <div class="price up-text">${r.price}</div>
+          <div class="up-text" style="font-size:13px">+${r.pct}%</div>
+        </div>
+      </div>
+      <div class="reco-body">
+        <div class="reco-section">
+          <div class="reco-section-title">MACD信号</div>
+          <div class="reco-section-value">DIF: <span class="down-text">${r.dif}</span> | DEA: <span class="down-text">${r.dea}</span> | MACD: <span class="up-text">+${r.macd}</span><br><span class="gold-text">${r.macdSignal}</span></div>
+        </div>
+        <div class="reco-section">
+          <div class="reco-section-title">资金动向</div>
+          <div class="reco-section-value">${r.fundFlow}<br><span class="gold-text">${r.fundFlow5d}</span></div>
+        </div>
+        <div class="reco-section">
+          <div class="reco-section-title">板块背景</div>
+          <div class="reco-section-value">${r.sectorInfo}<br>${r.sectorDetail}</div>
+        </div>
+        <div class="reco-tags">${tagsHtml}</div>
+      </div>
+      <div class="reco-footer">
+        <div class="reco-footer-title">选股逻辑</div>
+        <div class="reco-footer-text">${r.logic}</div>
+      </div>
+      <div class="reco-ops">
+        <div class="reco-ops-title">操作建议</div>
+        <div class="reco-ops-grid">
+          <div class="ops-item"><span class="ops-label">买入区间:</span><span class="ops-val up-text">${r.ops.buy}</span></div>
+          <div class="ops-item"><span class="ops-label">止损位:</span><span class="ops-val down-text">${r.ops.stop}</span></div>
+          <div class="ops-item"><span class="ops-label">目标一:</span><span class="ops-val gold-text">${r.ops.t1}</span></div>
+          <div class="ops-item"><span class="ops-label">目标二:</span><span class="ops-val gold-text">${r.ops.t2}</span></div>
+          <div class="ops-item"><span class="ops-label">持仓周期:</span><span class="ops-val">${r.ops.period}</span></div>
+          <div class="ops-item"><span class="ops-label">仓位建议:</span><span class="ops-val">${r.ops.pos}</span></div>
+        </div>
+      </div>
+    </div>`;
+  });
+}
+
+// ===== 上一交易日推荐复盘 =====
+function renderReview(data) {
+  const section = document.getElementById('reviewSection');
+  if (!section) return;
+  const review = data.review;
+
+  if (!review || !review.stocks || review.stocks.length === 0) {
+    section.innerHTML = '<div class="review-empty">暂无上一交易日推荐复盘数据</div>';
+    return;
+  }
+
+  const pctClass = v => (v == null ? '' : v >= 0 ? 'up-text' : 'down-text');
+  const pctText = (v, suffix) => (v == null ? '-' : (v >= 0 ? '+' : '') + v + (suffix || '%'));
+  const flowText = v => (v == null ? '-' : (v >= 0 ? '+' : '') + v.toFixed(2) + '亿');
+
+  // 操作建议徽章配色
+  const actionStyle = a => {
+    const map = {
+      '继续持有': 'rgba(59,130,246,0.18)', '加仓': 'rgba(239,68,68,0.18)',
+      '止盈离场': 'rgba(255,215,0,0.18)', '止损卖出': 'rgba(34,197,94,0.18)',
+      '观望': 'rgba(148,163,184,0.18)',
+    };
+    let bg = 'rgba(148,163,184,0.18)';
+    for (const k of Object.keys(map)) { if (a.includes(k)) { bg = map[k]; break; } }
+    const colorMap = { '继续持有': '#3b82f6', '加仓': '#ef4444', '止盈离场': '#ffd700', '止损卖出': '#22c55e', '观望': '#94a3b8' };
+    let color = '#94a3b8';
+    for (const k of Object.keys(colorMap)) { if (a.includes(k)) { color = colorMap[k]; break; } }
+    return `background:${bg};color:${color}`;
+  };
+
+  let html = `<div style="text-align:center;color:var(--text-secondary);font-size:13px;margin-bottom:12px">
+    复盘交易日: <b>${review.reviewDate || '-'}</b> &nbsp;|&nbsp; 推荐日期: <b>${review.recommendDate || '-'}</b>
+  </div><div class="review-grid">`;
+
+  review.stocks.forEach(s => {
+    const badges = [];
+    if (s.hitTarget) badges.push('<span class="hit-badge" style="background:rgba(255,215,0,0.15);color:#ffd700">已触及目标价</span>');
+    if (s.hitStopLoss) badges.push('<span class="hit-badge" style="background:rgba(34,197,94,0.15);color:#22c55e">已触及止损价</span>');
+    const badgesHtml = badges.length ? `<div style="margin-bottom:8px">${badges.join(' ')}</div>` : '';
+
+    html += `
+    <div class="review-card">
+      <div class="review-header">
+        <div>
+          <div class="review-name">${s.name}</div>
+          <div class="review-code">${s.code}</div>
+        </div>
+        <div class="review-price">
+          <div class="price ${pctClass(s.pctToday)}">${s.closePrice ?? '-'}</div>
+          <div class="${pctClass(s.pctToday)}" style="font-size:13px">${pctText(s.pctToday)}</div>
+        </div>
+      </div>
+      <div class="review-body">
+        ${badgesHtml}
+        <div class="review-section">
+          <div class="review-section-title">当日行情（${s.klineDate || '-'}）</div>
+          <div class="review-kv-grid">
+            <div class="kv-item"><span class="kv-label">开盘:</span><span class="kv-val">${s.openPrice ?? '-'}</span></div>
+            <div class="kv-item"><span class="kv-label">最高:</span><span class="kv-val up-text">${s.highPrice ?? '-'}</span></div>
+            <div class="kv-item"><span class="kv-label">最低:</span><span class="kv-val down-text">${s.lowPrice ?? '-'}</span></div>
+            <div class="kv-item"><span class="kv-label">收盘:</span><span class="kv-val ${pctClass(s.pctToday)}">${s.closePrice ?? '-'}</span></div>
+          </div>
+        </div>
+        <div class="review-section">
+          <div class="review-section-title">对比推荐（推荐价 ${s.recommendPrice} | ${s.recommendStrategy || '-'}）</div>
+          <div class="review-kv-grid">
+            <div class="kv-item"><span class="kv-label">距推荐价:</span><span class="kv-val ${pctClass(s.pctFromRecommend)}">${pctText(s.pctFromRecommend)}</span></div>
+            <div class="kv-item"><span class="kv-label">止损价:</span><span class="kv-val down-text">${s.stopLoss || '-'}</span></div>
+            <div class="kv-item"><span class="kv-label">目标价:</span><span class="kv-val gold-text">${s.target || '-'}</span></div>
+            <div class="kv-item"><span class="kv-label">当日涨跌:</span><span class="kv-val ${pctClass(s.pctToday)}">${pctText(s.pctToday)}</span></div>
+          </div>
+        </div>
+        <div class="review-section">
+          <div class="review-section-title">资金面（${s.capitalAnalysis ? '' : 'AI分析待生成'}）</div>
+          <div class="review-section-value">
+            当日主力净流入: <span class="${pctClass(s.mainNetFlow)}">${flowText(s.mainNetFlow)}</span> | 5日: <span class="${pctClass(s.mainNetFlow5D)}">${flowText(s.mainNetFlow5D)}</span>
+            ${s.capitalAnalysis ? `<br>${s.capitalAnalysis}` : ''}
+          </div>
+        </div>
+        ${s.newsAnalysis ? `
+        <div class="review-section">
+          <div class="review-section-title">消息面分析</div>
+          <div class="review-section-value">${s.newsAnalysis}</div>
+        </div>` : ''}
+        ${s.reviewComment ? `
+        <div class="review-section">
+          <div class="review-section-title">复盘点评</div>
+          <div class="review-section-value">${s.reviewComment}</div>
+        </div>` : ''}
+      </div>
+      ${s.action ? `
+      <div class="review-action">
+        <div class="review-action-title">操作建议</div>
+        <span class="action-badge" style="${actionStyle(s.action)}">${s.action}</span>
+        ${s.actionReason ? `<div class="action-reason">${s.actionReason}</div>` : ''}
+      </div>` : ''}
+    </div>`;
+  });
+
+  html += '</div>';
+  section.innerHTML = html;
+}
+
+function renderAll(data, skipRecommendations) {
+  pageData = data;
+  renderIndexChart(data);
+  renderHeader(data);
+  renderCharts(data);
+  renderMacdTables(data);
+  renderFlowTables(data);
+  renderLhbTable(data);
+  renderTechIndicators(data);
+  if (!skipRecommendations && data.recommendations) {
+    renderRecommendations(data);
+  }
+  renderReview(data);
+}
+
+// ===== Data Loading =====
+async function loadData() {
+  try {
+    const res = await fetch('/api/data');
+    if (res.ok) {
+      const json = await res.json();
+      if (json.success && json.data) {
+        // 合并推荐股：如果API数据没有推荐股，使用fallback
+        if (!json.data.recommendations && FALLBACK_DATA.recommendations) {
+          json.data.recommendations = FALLBACK_DATA.recommendations;
+        }
+        renderAll(json.data, false);
+        return;
+      }
+    }
+  } catch (e) {
+    // API不可用（静态部署），使用fallback数据
+  }
+  renderAll(FALLBACK_DATA, false);
+}
+
+// ===== Manual Refresh =====
+async function manualRefresh() {
+  const btn = document.getElementById('refreshBtn');
+  const icon = document.getElementById('refreshIcon');
+  const text = document.getElementById('refreshText');
+  btn.classList.add('loading');
+  text.textContent = '更新中...';
+  icon.innerHTML = '<span class="spin"></span>';
+
+  try {
+    const res = await fetch('/api/refresh', { method: 'POST' });
+    const json = await res.json();
+    if (json.success && json.data) {
+      // 保留推荐股不更新
+      if (!json.data.recommendations && pageData?.recommendations) {
+        json.data.recommendations = pageData.recommendations;
+      }
+      renderAll(json.data, true); // skipRecommendations=true
+      showToast('数据更新成功 ' + json.data.updateTime, 'success');
+    } else {
+      showToast('更新失败: ' + (json.error || '未知错误'), 'error');
+    }
+  } catch (e) {
+    showToast('更新失败: 服务器未运行', 'error');
+  } finally {
+    btn.classList.remove('loading');
+    text.textContent = '手动更新';
+    icon.textContent = '⟳';
+  }
+}
+
+// ===== Tab Switching =====
+document.querySelectorAll('.tabs').forEach(tabGroup => {
+  const parent = tabGroup.parentElement;
+  tabGroup.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabGroup.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      parent.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      tab.classList.add('active');
+      const targetId = tab.dataset.tab;
+      parent.querySelectorAll('.tab-content').forEach(c => {
+        if (c.id.toLowerCase().includes(targetId.toLowerCase())) {
+          c.classList.add('active');
+        }
+      });
+    });
+  });
+});
+
+// ===== Init =====
+window.addEventListener('DOMContentLoaded', () => {
+  initCharts();
+  loadData();
+});
+
+// ===== Resize =====
+window.addEventListener('resize', () => {
+  Object.values(charts).forEach(c => c && c.resize());
+});
+</script>
+</body>
+</html>

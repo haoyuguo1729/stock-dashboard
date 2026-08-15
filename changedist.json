@@ -1,0 +1,69 @@
+{
+  "upCount": 2400,
+  "downCount": 2970,
+  "flatCount": 173,
+  "upLimitCount": 64,
+  "downLimitCount": 13,
+  "suspensionCount": 3,
+  "upRatio": 43,
+  "upRatioComment": "当前市场上涨家数占比全市场43%，市场情绪正常。",
+  "detail": [
+    {
+      "section": "涨停",
+      "count": 64,
+      "flag": 1
+    },
+    {
+      "section": ">7%",
+      "count": 67,
+      "flag": 1
+    },
+    {
+      "section": "7~5%",
+      "count": 118,
+      "flag": 1
+    },
+    {
+      "section": "5~2%",
+      "count": 561,
+      "flag": 1
+    },
+    {
+      "section": "2~0%",
+      "count": 1590,
+      "flag": 1
+    },
+    {
+      "section": "平",
+      "count": 173,
+      "flag": 0
+    },
+    {
+      "section": "0~2%",
+      "count": 2266,
+      "flag": -1
+    },
+    {
+      "section": "2~5%",
+      "count": 599,
+      "flag": -1
+    },
+    {
+      "section": "5~7%",
+      "count": 59,
+      "flag": -1
+    },
+    {
+      "section": "7%<",
+      "count": 33,
+      "flag": -1
+    },
+    {
+      "section": "跌停",
+      "count": 13,
+      "flag": -1
+    }
+  ],
+  "totalAmount": 2142843225402.6692,
+  "amountChange": -408073513618.00073
+}
