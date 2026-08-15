@@ -649,31 +649,6 @@
     </div>
   </div>
 
-  <!-- 龙虎榜机构净买入 -->
-  <div class="panel">
-    <div class="panel-header">
-      <h2>龙虎榜机构净买入 Top10</h2>
-      <span class="badge" style="background:rgba(168,85,247,0.2);color:var(--purple-color)">机构动向</span>
-    </div>
-    <div class="panel-body" style="padding:0">
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>名称</th>
-              <th>代码</th>
-              <th>涨跌幅</th>
-              <th>机构净买入</th>
-              <th>上榜天数</th>
-            </tr>
-          </thead>
-          <tbody id="lhbTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
   <!-- 大盘技术指标 -->
   <div class="panel">
     <div class="panel-header">
@@ -3502,16 +3477,6 @@ function renderFlowTables(data) {
   });}
 }
 
-function renderLhbTable(data) {
-  const body = document.getElementById('lhbTableBody');
-  if (!body) return;
-  body.innerHTML = '';
-  (data.lhbData || []).forEach(item => {
-    const nt = item.netBuy > 0 ? `<span class="up-text">${item.netBuy.toFixed(2)}亿</span>` : '<span style="color:#5a6478">0</span>';
-    body.innerHTML += `<tr><td style="color:#5a6478">${item.rank}</td><td class="stock-name">${item.name}</td><td class="stock-code">${item.code}</td><td class="${pctClass(item.pct)}">${pctText(item.pct)}</td><td>${nt}</td><td>${item.days}天</td></tr>`;
-  });
-}
-
 function renderTechIndicators(data) {
   const t = data.techIndicators || {};
   const grid = document.querySelector('.tech-grid');
@@ -3704,7 +3669,6 @@ function renderAll(data, skipRecommendations) {
   renderCharts(data);
   renderMacdTables(data);
   renderFlowTables(data);
-  renderLhbTable(data);
   renderTechIndicators(data);
   if (!skipRecommendations && data.recommendations) {
     renderRecommendations(data);
