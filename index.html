@@ -3550,59 +3550,45 @@ function renderTechIndicators(data) {
 
 function renderRecommendations(data) {
   const grid = document.getElementById('recoGrid');
-  if (!grid || !data.recommendations) return;
+  if (!grid || !data.recommendations || data.recommendations.length === 0) return;
   grid.innerHTML = '';
   const rankColors = [
-    { bg: 'rgba(255,215,0,0.2)', color: '#ffd700' },
+    { bg: 'rgba(255,215,0,0.2)', color: 'var(--gold-color)' },
     { bg: 'rgba(192,192,192,0.2)', color: '#c0c0c0' },
     { bg: 'rgba(205,127,50,0.2)', color: '#cd7f32' }
   ];
-  data.recommendations.forEach(r => {
-    const rc = rankColors[r.rank - 1] || rankColors[2];
-    const tagsHtml = (r.tags || []).map(t => `<span class="tag" style="background:${t.bg};color:${t.color}">${t.text}</span>`).join('');
+  data.recommendations.forEach((r, i) => {
+    const rc = rankColors[i] || rankColors[2];
     grid.innerHTML += `
     <div class="reco-card">
       <div class="reco-header">
         <div style="display:flex;align-items:center;gap:12px">
-          <div class="reco-rank" style="background:${rc.bg};color:${rc.color}">${r.rank}</div>
+          <div class="reco-rank" style="background:${rc.bg};color:${rc.color}">${i + 1}</div>
           <div>
             <div class="reco-name">${r.name}</div>
-            <div class="reco-code">${r.code} | ${r.sector}</div>
+            <div class="reco-code">${r.code}${r.recommendDate ? ' | 推荐 ' + r.recommendDate : ''}</div>
           </div>
         </div>
         <div class="reco-price">
           <div class="price up-text">${r.price}</div>
-          <div class="up-text" style="font-size:13px">+${r.pct}%</div>
         </div>
       </div>
       <div class="reco-body">
         <div class="reco-section">
-          <div class="reco-section-title">MACD信号</div>
-          <div class="reco-section-value">DIF: <span class="down-text">${r.dif}</span> | DEA: <span class="down-text">${r.dea}</span> | MACD: <span class="up-text">+${r.macd}</span><br><span class="gold-text">${r.macdSignal}</span></div>
+          <div class="reco-section-title">操作策略</div>
+          <div class="reco-section-value" style="color:var(--accent-color);font-weight:600">${r.strategy || '-'}</div>
         </div>
-        <div class="reco-section">
-          <div class="reco-section-title">资金动向</div>
-          <div class="reco-section-value">${r.fundFlow}<br><span class="gold-text">${r.fundFlow5d}</span></div>
-        </div>
-        <div class="reco-section">
-          <div class="reco-section-title">板块背景</div>
-          <div class="reco-section-value">${r.sectorInfo}<br>${r.sectorDetail}</div>
-        </div>
-        <div class="reco-tags">${tagsHtml}</div>
       </div>
       <div class="reco-footer">
         <div class="reco-footer-title">选股逻辑</div>
-        <div class="reco-footer-text">${r.logic}</div>
+        <div class="reco-footer-text">${r.reason || '-'}</div>
       </div>
       <div class="reco-ops">
         <div class="reco-ops-title">操作建议</div>
         <div class="reco-ops-grid">
-          <div class="ops-item"><span class="ops-label">买入区间:</span><span class="ops-val up-text">${r.ops.buy}</span></div>
-          <div class="ops-item"><span class="ops-label">止损位:</span><span class="ops-val down-text">${r.ops.stop}</span></div>
-          <div class="ops-item"><span class="ops-label">目标一:</span><span class="ops-val gold-text">${r.ops.t1}</span></div>
-          <div class="ops-item"><span class="ops-label">目标二:</span><span class="ops-val gold-text">${r.ops.t2}</span></div>
-          <div class="ops-item"><span class="ops-label">持仓周期:</span><span class="ops-val">${r.ops.period}</span></div>
-          <div class="ops-item"><span class="ops-label">仓位建议:</span><span class="ops-val">${r.ops.pos}</span></div>
+          <div class="ops-item"><span class="ops-label">推荐价:</span><span class="ops-val up-text">${r.price}</span></div>
+          <div class="ops-item"><span class="ops-label">止损位:</span><span class="ops-val down-text">${r.stopLoss}</span></div>
+          <div class="ops-item"><span class="ops-label">目标价:</span><span class="ops-val gold-text">${r.target}</span></div>
         </div>
       </div>
     </div>`;
