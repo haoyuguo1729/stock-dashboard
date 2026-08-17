@@ -858,25 +858,55 @@
 <script>
 // ===== Fallback Data（静态部署时使用，API不可用时回退） =====
 const FALLBACK_DATA = {
-  "updateTime": "2026-08-17 15:05（2026-08-17收盘数据）",
+  "updateTime": "2026-08-17 15:27（2026-08-17收盘数据）",
   "dataDate": "2026-08-17",
   "header": {
-    "shIndex": 0,
-    "shPct": 0,
-    "upDownRatio": "0",
-    "totalVolume": "0"
+    "shIndex": 3982.65,
+    "shPct": 1.41,
+    "upDownRatio": "4.07",
+    "totalVolume": "21428亿"
   },
   "stats": {
-    "limitUp": 0,
-    "limitDown": 0,
-    "upCount": 0,
-    "downCount": 0,
-    "upPct": "0%"
+    "limitUp": 110,
+    "limitDown": 1,
+    "upCount": 4335,
+    "downCount": 1064,
+    "upPct": "78%"
   },
   "limitUpSectors": [
     {
+      "name": "电子化学品Ⅱ",
+      "value": 17,
+      "color": "#06b6d4"
+    },
+    {
+      "name": "半导体",
+      "value": 14,
+      "color": "#ef4444"
+    },
+    {
+      "name": "通信设备",
+      "value": 12,
+      "color": "#a855f7"
+    },
+    {
+      "name": "其他电子Ⅱ",
+      "value": 10,
+      "color": "#ffd700"
+    },
+    {
+      "name": "种植业",
+      "value": 8,
+      "color": "#3b82f6"
+    },
+    {
+      "name": "橡胶",
+      "value": 5,
+      "color": "#ff6b81"
+    },
+    {
       "name": "其他",
-      "value": 1,
+      "value": 44,
       "color": "#5a6478"
     }
   ],
@@ -902,22 +932,2306 @@ const FALLBACK_DATA = {
       "color": "#5a6478"
     }
   ],
-  "sectorRanking": [],
-  "macdSectorData": [],
-  "macdStockData": [],
-  "flow1dData": [],
-  "flow3dData": [],
-  "flow5dData": [],
-  "flowC3Data": [],
-  "flowC5Data": [],
-  "lhbData": [],
-  "techIndicators": {},
-  "indexChart": {
-    "daily": [],
-    "quote": null
+  "sectorRanking": [
+    {
+      "name": "电子化学品Ⅱ",
+      "pct": 5.61,
+      "lead": "中石科技",
+      "leadPct": 20
+    },
+    {
+      "name": "半导体",
+      "pct": 5.46,
+      "lead": "中微半导",
+      "leadPct": 16.81
+    },
+    {
+      "name": "通信设备",
+      "pct": 4.77,
+      "lead": "太辰光",
+      "leadPct": 20
+    },
+    {
+      "name": "其他电子Ⅱ",
+      "pct": 4.22,
+      "lead": "盈方微",
+      "leadPct": 10.07
+    },
+    {
+      "name": "种植业",
+      "pct": 4.16,
+      "lead": "神农种业",
+      "leadPct": 11.13
+    },
+    {
+      "name": "橡胶",
+      "pct": 4.06,
+      "lead": "震安科技",
+      "leadPct": 11.61
+    }
+  ],
+  "macdSectorData": [
+    {
+      "sector": "通信",
+      "pct": 5.87,
+      "count": 3,
+      "topStock": "中瓷电子",
+      "maxMacd": 11.354,
+      "strength": "strong"
+    },
+    {
+      "sector": "电子",
+      "pct": 6.62,
+      "count": 2,
+      "topStock": "炬光科技",
+      "maxMacd": 28.947,
+      "strength": "strong"
+    },
+    {
+      "sector": "电力设备",
+      "pct": 2.49,
+      "count": 2,
+      "topStock": "恩捷股份",
+      "maxMacd": 1.899,
+      "strength": "medium"
+    },
+    {
+      "sector": "建筑材料",
+      "pct": 3.45,
+      "count": 1,
+      "topStock": "中材科技",
+      "maxMacd": 4.835,
+      "strength": "medium"
+    },
+    {
+      "sector": "基础化工",
+      "pct": 4,
+      "count": 1,
+      "topStock": "金博股份",
+      "maxMacd": 3.423,
+      "strength": "medium"
+    },
+    {
+      "sector": "环保",
+      "pct": -1.82,
+      "count": 1,
+      "topStock": "华宏科技",
+      "maxMacd": 1.548,
+      "strength": "medium"
+    },
+    {
+      "sector": "国防军工",
+      "pct": -0.72,
+      "count": 1,
+      "topStock": "中航光电",
+      "maxMacd": 0.815,
+      "strength": "medium"
+    }
+  ],
+  "macdStockData": [
+    {
+      "sector": "电子",
+      "stock": "炬光科技",
+      "code": "sh688167",
+      "dif": -0.789,
+      "dea": -15.263,
+      "macd": 28.947,
+      "strength": "strong",
+      "price": 291.2,
+      "pct": 7.47,
+      "pricePos": "低位",
+      "maCross": "MA5上穿MA10"
+    },
+    {
+      "sector": "电子",
+      "stock": "寒武纪",
+      "code": "sh688256",
+      "dif": -49.372,
+      "dea": -55.833,
+      "macd": 12.921,
+      "strength": "strong",
+      "price": 1156,
+      "pct": 5.76,
+      "pricePos": "低位",
+      "maCross": "-"
+    },
+    {
+      "sector": "通信",
+      "stock": "中瓷电子",
+      "code": "sz003031",
+      "dif": -0.821,
+      "dea": -6.498,
+      "macd": 11.354,
+      "strength": "strong",
+      "price": 143.09,
+      "pct": 10,
+      "pricePos": "低位",
+      "maCross": "MA5上穿MA10"
+    },
+    {
+      "sector": "通信",
+      "stock": "光迅科技",
+      "code": "sz002281",
+      "dif": -4.118,
+      "dea": -8.398,
+      "macd": 8.559,
+      "strength": "strong",
+      "price": 199.75,
+      "pct": 4.3,
+      "pricePos": "低位",
+      "maCross": "MA5上穿MA10"
+    },
+    {
+      "sector": "通信",
+      "stock": "亨通光电",
+      "code": "sh600487",
+      "dif": -3.296,
+      "dea": -6.005,
+      "macd": 5.418,
+      "strength": "strong",
+      "price": 65.06,
+      "pct": 3.3,
+      "pricePos": "低位",
+      "maCross": "MA5上穿MA10"
+    },
+    {
+      "sector": "建筑材料",
+      "stock": "中材科技",
+      "code": "sz002080",
+      "dif": -1.22,
+      "dea": -3.638,
+      "macd": 4.835,
+      "strength": "medium",
+      "price": 62,
+      "pct": 3.45,
+      "pricePos": "低位",
+      "maCross": "MA5上穿MA10"
+    },
+    {
+      "sector": "基础化工",
+      "stock": "金博股份",
+      "code": "sh688598",
+      "dif": -0.346,
+      "dea": -2.057,
+      "macd": 3.423,
+      "strength": "medium",
+      "price": 38.5,
+      "pct": 4,
+      "pricePos": "低位",
+      "maCross": "MA5上穿MA10"
+    },
+    {
+      "sector": "电力设备",
+      "stock": "恩捷股份",
+      "code": "sz002812",
+      "dif": -0.441,
+      "dea": -1.391,
+      "macd": 1.899,
+      "strength": "medium",
+      "price": 57.61,
+      "pct": 1.87,
+      "pricePos": "低位",
+      "maCross": "MA5上穿MA10"
+    },
+    {
+      "sector": "环保",
+      "stock": "华宏科技",
+      "code": "sz002645",
+      "dif": -0.341,
+      "dea": -1.115,
+      "macd": 1.548,
+      "strength": "medium",
+      "price": 21.09,
+      "pct": -1.82,
+      "pricePos": "低位",
+      "maCross": "MA5上穿MA10"
+    },
+    {
+      "sector": "国防军工",
+      "stock": "中航光电",
+      "code": "sz002179",
+      "dif": -0.364,
+      "dea": -0.772,
+      "macd": 0.815,
+      "strength": "medium",
+      "price": 35.82,
+      "pct": -0.72,
+      "pricePos": "低位",
+      "maCross": "MA5上穿MA10"
+    },
+    {
+      "sector": "电力设备",
+      "stock": "TCL中环",
+      "code": "sz002129",
+      "dif": -0.076,
+      "dea": -0.2,
+      "macd": 0.247,
+      "strength": "medium",
+      "price": 9.63,
+      "pct": 3.1,
+      "pricePos": "低位",
+      "maCross": "MA5上穿MA10"
+    }
+  ],
+  "flow1dData": [
+    {
+      "name": "光迅科技",
+      "code": "sz002281",
+      "pct": 4.3,
+      "netFlow": 5.04028453,
+      "rank": "第31",
+      "inflowRate": "0.32%",
+      "price": 199.75
+    },
+    {
+      "name": "中瓷电子",
+      "code": "sz003031",
+      "pct": 10,
+      "netFlow": 3.12119018,
+      "rank": "第52",
+      "inflowRate": "0.64%",
+      "price": 143.09
+    },
+    {
+      "name": "炬光科技",
+      "code": "sh688167",
+      "pct": 7.47,
+      "netFlow": 3.05433097,
+      "rank": "第56",
+      "inflowRate": "0.81%",
+      "price": 291.2
+    },
+    {
+      "name": "西部矿业",
+      "code": "sh601168",
+      "pct": 5.92,
+      "netFlow": 2.53350241,
+      "rank": "第68",
+      "inflowRate": "0.27%",
+      "price": 39.34
+    },
+    {
+      "name": "TCL中环",
+      "code": "sz002129",
+      "pct": 3.1,
+      "netFlow": 1.74739344,
+      "rank": "第111",
+      "inflowRate": "0.45%",
+      "price": 9.63
+    },
+    {
+      "name": "中材科技",
+      "code": "sz002080",
+      "pct": 3.45,
+      "netFlow": 1.67110144,
+      "rank": "第117",
+      "inflowRate": "0.16%",
+      "price": 62
+    },
+    {
+      "name": "经纬辉开",
+      "code": "sz300120",
+      "pct": 3.13,
+      "netFlow": 1.2296842,
+      "rank": "第161",
+      "inflowRate": "2.44%",
+      "price": 9.55
+    },
+    {
+      "name": "寒武纪",
+      "code": "sh688256",
+      "pct": 5.76,
+      "netFlow": 1.15689496,
+      "rank": "第171",
+      "inflowRate": "0.02%",
+      "price": 1156
+    },
+    {
+      "name": "华宏科技",
+      "code": "sz002645",
+      "pct": -1.82,
+      "netFlow": 1.04749445,
+      "rank": "第193",
+      "inflowRate": "0.73%",
+      "price": 21.09
+    },
+    {
+      "name": "中石科技",
+      "code": "sz300684",
+      "pct": 20,
+      "netFlow": 0.93983547,
+      "rank": "第221",
+      "inflowRate": "0.57%",
+      "price": 80.83
+    },
+    {
+      "name": "圣邦股份",
+      "code": "sz300661",
+      "pct": 0.2,
+      "netFlow": 0.62073308,
+      "rank": "第321",
+      "inflowRate": "0.08%",
+      "price": 123.24
+    },
+    {
+      "name": "交通银行",
+      "code": "sh601328",
+      "pct": 0.29,
+      "netFlow": 0.5462014,
+      "rank": "第357",
+      "inflowRate": "0.03%",
+      "price": 6.9
+    },
+    {
+      "name": "博济医药",
+      "code": "sz300404",
+      "pct": 1.5,
+      "netFlow": 0.41483438,
+      "rank": "第437",
+      "inflowRate": "0.83%",
+      "price": 17.6
+    },
+    {
+      "name": "中国石油",
+      "code": "sh601857",
+      "pct": 0.09,
+      "netFlow": 0.3531488,
+      "rank": "第496",
+      "inflowRate": "0%",
+      "price": 10.67
+    },
+    {
+      "name": "格力电器",
+      "code": "sz000651",
+      "pct": -0.03,
+      "netFlow": 0.27939252,
+      "rank": "第580",
+      "inflowRate": "0.01%",
+      "price": 39.89
+    },
+    {
+      "name": "三力制药",
+      "code": "sh603439",
+      "pct": -1.63,
+      "netFlow": 0.2496174,
+      "rank": "第620",
+      "inflowRate": "0.46%",
+      "price": 13.31
+    },
+    {
+      "name": "陇神戎发",
+      "code": "sz300534",
+      "pct": 7.04,
+      "netFlow": 0.21991995,
+      "rank": "第664",
+      "inflowRate": "0.36%",
+      "price": 20.23
+    },
+    {
+      "name": "华钰矿业",
+      "code": "sh601020",
+      "pct": 0.68,
+      "netFlow": 0.07294392,
+      "rank": "第1158",
+      "inflowRate": "0.04%",
+      "price": 22.09
+    },
+    {
+      "name": "通威股份",
+      "code": "sh600438",
+      "pct": 0.86,
+      "netFlow": 0.04526824,
+      "rank": "第1404",
+      "inflowRate": "0.01%",
+      "price": 12.91
+    },
+    {
+      "name": "金博股份",
+      "code": "sh688598",
+      "pct": 4,
+      "netFlow": 0.00914019,
+      "rank": "第2114",
+      "inflowRate": "0.01%",
+      "price": 38.5
+    }
+  ],
+  "flow3dData": [
+    {
+      "name": "网宿科技",
+      "code": "sz300017",
+      "pct3d": 20.01,
+      "netFlow3d": 15.6827838,
+      "netFlow1d": -9.98720148,
+      "price": 17.57
+    },
+    {
+      "name": "贵州茅台",
+      "code": "sh600519",
+      "pct3d": -3.72,
+      "netFlow3d": 14.30278328,
+      "netFlow1d": -9.76918352,
+      "price": 1293.09
+    },
+    {
+      "name": "亨通光电",
+      "code": "sh600487",
+      "pct3d": 9.71,
+      "netFlow3d": 9.80945169,
+      "netFlow1d": -9.08318064,
+      "price": 65.06
+    },
+    {
+      "name": "圣邦股份",
+      "code": "sz300661",
+      "pct3d": 6.22,
+      "netFlow3d": 5.92655444,
+      "netFlow1d": 0.62073308,
+      "price": 123.24
+    },
+    {
+      "name": "格力电器",
+      "code": "sz000651",
+      "pct3d": -0.85,
+      "netFlow3d": 5.47749158,
+      "netFlow1d": 0.27939252,
+      "price": 39.89
+    },
+    {
+      "name": "寒武纪",
+      "code": "sh688256",
+      "pct3d": 4.58,
+      "netFlow3d": 4.9909924,
+      "netFlow1d": 1.15689496,
+      "price": 1156
+    },
+    {
+      "name": "中瓷电子",
+      "code": "sz003031",
+      "pct3d": 19.85,
+      "netFlow3d": 4.88941301,
+      "netFlow1d": 3.12119018,
+      "price": 143.09
+    },
+    {
+      "name": "炬光科技",
+      "code": "sh688167",
+      "pct3d": 18.61,
+      "netFlow3d": 4.13631669,
+      "netFlow1d": 3.05433097,
+      "price": 291.2
+    },
+    {
+      "name": "交通银行",
+      "code": "sh601328",
+      "pct3d": -0.14,
+      "netFlow3d": 3.85788202,
+      "netFlow1d": 0.5462014,
+      "price": 6.9
+    },
+    {
+      "name": "中材科技",
+      "code": "sz002080",
+      "pct3d": 8.77,
+      "netFlow3d": 3.66407759,
+      "netFlow1d": 1.67110144,
+      "price": 62
+    },
+    {
+      "name": "TCL中环",
+      "code": "sz002129",
+      "pct3d": 2.23,
+      "netFlow3d": 3.56944686,
+      "netFlow1d": 1.74739344,
+      "price": 9.63
+    },
+    {
+      "name": "中石科技",
+      "code": "sz300684",
+      "pct3d": 55.86,
+      "netFlow3d": 3.44934792,
+      "netFlow1d": 0.93983547,
+      "price": 80.83
+    },
+    {
+      "name": "恩捷股份",
+      "code": "sz002812",
+      "pct3d": 3.9,
+      "netFlow3d": 2.53027715,
+      "netFlow1d": -0.86820698,
+      "price": 57.61
+    },
+    {
+      "name": "中国石油",
+      "code": "sh601857",
+      "pct3d": 0.09,
+      "netFlow3d": 2.16700537,
+      "netFlow1d": 0.3531488,
+      "price": 10.67
+    },
+    {
+      "name": "陇神戎发",
+      "code": "sz300534",
+      "pct3d": 28.28,
+      "netFlow3d": 2.01300167,
+      "netFlow1d": 0.21991995,
+      "price": 20.23
+    },
+    {
+      "name": "经纬辉开",
+      "code": "sz300120",
+      "pct3d": 34.89,
+      "netFlow3d": 1.76041019,
+      "netFlow1d": 1.2296842,
+      "price": 9.55
+    },
+    {
+      "name": "博济医药",
+      "code": "sz300404",
+      "pct3d": 46.18,
+      "netFlow3d": 1.53487352,
+      "netFlow1d": 0.41483438,
+      "price": 17.6
+    },
+    {
+      "name": "通威股份",
+      "code": "sh600438",
+      "pct3d": -4.3,
+      "netFlow3d": 1.50760944,
+      "netFlow1d": 0.04526824,
+      "price": 12.91
+    },
+    {
+      "name": "金博股份",
+      "code": "sh688598",
+      "pct3d": 20.5,
+      "netFlow3d": 1.44010933,
+      "netFlow1d": 0.00914019,
+      "price": 38.5
+    },
+    {
+      "name": "华宏科技",
+      "code": "sz002645",
+      "pct3d": 5.82,
+      "netFlow3d": 1.30485055,
+      "netFlow1d": 1.04749445,
+      "price": 21.09
+    }
+  ],
+  "flow5dData": [
+    {
+      "name": "网宿科技",
+      "code": "sz300017",
+      "pct5d": 18.72,
+      "netFlow5d": 15.6827838,
+      "netFlow1d": -9.98720148,
+      "status": "持续大幅流入",
+      "price": 17.57
+    },
+    {
+      "name": "贵州茅台",
+      "code": "sh600519",
+      "pct5d": -4.13,
+      "netFlow5d": 14.30278328,
+      "netFlow1d": -9.76918352,
+      "status": "持续大幅流入",
+      "price": 1293.09
+    },
+    {
+      "name": "亨通光电",
+      "code": "sh600487",
+      "pct5d": 9.12,
+      "netFlow5d": 9.80945169,
+      "netFlow1d": -9.08318064,
+      "status": "持续大幅流入",
+      "price": 65.06
+    },
+    {
+      "name": "圣邦股份",
+      "code": "sz300661",
+      "pct5d": 11.76,
+      "netFlow5d": 5.92655444,
+      "netFlow1d": 0.62073308,
+      "status": "持续大幅流入",
+      "price": 123.24
+    },
+    {
+      "name": "格力电器",
+      "code": "sz000651",
+      "pct5d": -1.92,
+      "netFlow5d": 5.47749158,
+      "netFlow1d": 0.27939252,
+      "status": "持续大幅流入",
+      "price": 39.89
+    },
+    {
+      "name": "寒武纪",
+      "code": "sh688256",
+      "pct5d": 2.85,
+      "netFlow5d": 4.9909924,
+      "netFlow1d": 1.15689496,
+      "status": "持续大幅流入",
+      "price": 1156
+    },
+    {
+      "name": "中瓷电子",
+      "code": "sz003031",
+      "pct5d": 26.92,
+      "netFlow5d": 4.88941301,
+      "netFlow1d": 3.12119018,
+      "status": "持续大幅流入",
+      "price": 143.09
+    },
+    {
+      "name": "炬光科技",
+      "code": "sh688167",
+      "pct5d": 43.53,
+      "netFlow5d": 4.13631669,
+      "netFlow1d": 3.05433097,
+      "status": "持续大幅流入",
+      "price": 291.2
+    },
+    {
+      "name": "交通银行",
+      "code": "sh601328",
+      "pct5d": 0,
+      "netFlow5d": 3.85788202,
+      "netFlow1d": 0.5462014,
+      "status": "持续大幅流入",
+      "price": 6.9
+    },
+    {
+      "name": "中材科技",
+      "code": "sz002080",
+      "pct5d": 9.08,
+      "netFlow5d": 3.66407759,
+      "netFlow1d": 1.67110144,
+      "status": "持续大幅流入",
+      "price": 62
+    },
+    {
+      "name": "TCL中环",
+      "code": "sz002129",
+      "pct5d": 7.96,
+      "netFlow5d": 3.56944686,
+      "netFlow1d": 1.74739344,
+      "status": "持续大幅流入",
+      "price": 9.63
+    },
+    {
+      "name": "中石科技",
+      "code": "sz300684",
+      "pct5d": 56.19,
+      "netFlow5d": 3.44934792,
+      "netFlow1d": 0.93983547,
+      "status": "持续大幅流入",
+      "price": 80.83
+    },
+    {
+      "name": "恩捷股份",
+      "code": "sz002812",
+      "pct5d": 2.97,
+      "netFlow5d": 2.53027715,
+      "netFlow1d": -0.86820698,
+      "status": "持续大幅流入",
+      "price": 57.61
+    },
+    {
+      "name": "中国石油",
+      "code": "sh601857",
+      "pct5d": -1.66,
+      "netFlow5d": 2.16700537,
+      "netFlow1d": 0.3531488,
+      "status": "持续大幅流入",
+      "price": 10.67
+    },
+    {
+      "name": "陇神戎发",
+      "code": "sz300534",
+      "pct5d": 27.39,
+      "netFlow5d": 2.01300167,
+      "netFlow1d": 0.21991995,
+      "status": "持续大幅流入",
+      "price": 20.23
+    },
+    {
+      "name": "经纬辉开",
+      "code": "sz300120",
+      "pct5d": 38.81,
+      "netFlow5d": 1.76041019,
+      "netFlow1d": 1.2296842,
+      "status": "持续大幅流入",
+      "price": 9.55
+    },
+    {
+      "name": "博济医药",
+      "code": "sz300404",
+      "pct5d": 56.72,
+      "netFlow5d": 1.53487352,
+      "netFlow1d": 0.41483438,
+      "status": "持续大幅流入",
+      "price": 17.6
+    },
+    {
+      "name": "通威股份",
+      "code": "sh600438",
+      "pct5d": 1.57,
+      "netFlow5d": 1.50760944,
+      "netFlow1d": 0.04526824,
+      "status": "持续大幅流入",
+      "price": 12.91
+    },
+    {
+      "name": "金博股份",
+      "code": "sh688598",
+      "pct5d": 24.23,
+      "netFlow5d": 1.44010933,
+      "netFlow1d": 0.00914019,
+      "status": "持续大幅流入",
+      "price": 38.5
+    },
+    {
+      "name": "华宏科技",
+      "code": "sz002645",
+      "pct5d": 4.93,
+      "netFlow5d": 1.30485055,
+      "netFlow1d": 1.04749445,
+      "status": "持续大幅流入",
+      "price": 21.09
+    }
+  ],
+  "flowC3Data": [
+    {
+      "name": "圣邦股份",
+      "code": "sz300661",
+      "pct": 0.2,
+      "total3d": 5.30582136,
+      "netFlow1d": 0.62073308,
+      "price": 123.24
+    },
+    {
+      "name": "格力电器",
+      "code": "sz000651",
+      "pct": -0.03,
+      "total3d": 5.19809906,
+      "netFlow1d": 0.27939252,
+      "price": 39.89
+    },
+    {
+      "name": "寒武纪",
+      "code": "sh688256",
+      "pct": 5.76,
+      "total3d": 3.83409744,
+      "netFlow1d": 1.15689496,
+      "price": 1156
+    },
+    {
+      "name": "交通银行",
+      "code": "sh601328",
+      "pct": 0.29,
+      "total3d": 3.31168062,
+      "netFlow1d": 0.5462014,
+      "price": 6.9
+    },
+    {
+      "name": "中石科技",
+      "code": "sz300684",
+      "pct": 20,
+      "total3d": 2.50951245,
+      "netFlow1d": 0.93983547,
+      "price": 80.83
+    },
+    {
+      "name": "中材科技",
+      "code": "sz002080",
+      "pct": 3.45,
+      "total3d": 1.99297615,
+      "netFlow1d": 1.67110144,
+      "price": 62
+    },
+    {
+      "name": "TCL中环",
+      "code": "sz002129",
+      "pct": 3.1,
+      "total3d": 1.82205342,
+      "netFlow1d": 1.74739344,
+      "price": 9.63
+    },
+    {
+      "name": "中国石油",
+      "code": "sh601857",
+      "pct": 0.09,
+      "total3d": 1.81385657,
+      "netFlow1d": 0.3531488,
+      "price": 10.67
+    },
+    {
+      "name": "陇神戎发",
+      "code": "sz300534",
+      "pct": 7.04,
+      "total3d": 1.79308172,
+      "netFlow1d": 0.21991995,
+      "price": 20.23
+    },
+    {
+      "name": "中瓷电子",
+      "code": "sz003031",
+      "pct": 10,
+      "total3d": 1.76822283,
+      "netFlow1d": 3.12119018,
+      "price": 143.09
+    },
+    {
+      "name": "通威股份",
+      "code": "sh600438",
+      "pct": 0.86,
+      "total3d": 1.4623412,
+      "netFlow1d": 0.04526824,
+      "price": 12.91
+    },
+    {
+      "name": "金博股份",
+      "code": "sh688598",
+      "pct": 4,
+      "total3d": 1.43096914,
+      "netFlow1d": 0.00914019,
+      "price": 38.5
+    },
+    {
+      "name": "近岸蛋白",
+      "code": "sh688137",
+      "pct": -1.65,
+      "total3d": 1.2927787,
+      "netFlow1d": 0.00129122,
+      "price": 68.43
+    },
+    {
+      "name": "博济医药",
+      "code": "sz300404",
+      "pct": 1.5,
+      "total3d": 1.12003914,
+      "netFlow1d": 0.41483438,
+      "price": 17.6
+    },
+    {
+      "name": "炬光科技",
+      "code": "sh688167",
+      "pct": 7.47,
+      "total3d": 1.08198572,
+      "netFlow1d": 3.05433097,
+      "price": 291.2
+    },
+    {
+      "name": "华钰矿业",
+      "code": "sh601020",
+      "pct": 0.68,
+      "total3d": 1.06729815,
+      "netFlow1d": 0.07294392,
+      "price": 22.09
+    },
+    {
+      "name": "三力制药",
+      "code": "sh603439",
+      "pct": -1.63,
+      "total3d": 0.84066193,
+      "netFlow1d": 0.2496174,
+      "price": 13.31
+    },
+    {
+      "name": "经纬辉开",
+      "code": "sz300120",
+      "pct": 3.13,
+      "total3d": 0.53072599,
+      "netFlow1d": 1.2296842,
+      "price": 9.55
+    },
+    {
+      "name": "华宏科技",
+      "code": "sz002645",
+      "pct": -1.82,
+      "total3d": 0.2573561,
+      "netFlow1d": 1.04749445,
+      "price": 21.09
+    }
+  ],
+  "flowC5Data": [
+    {
+      "name": "圣邦股份",
+      "code": "sz300661",
+      "pct": 0.2,
+      "total5d": 5.92655444,
+      "netFlow1d": 0.62073308,
+      "price": 123.24
+    },
+    {
+      "name": "格力电器",
+      "code": "sz000651",
+      "pct": -0.03,
+      "total5d": 5.47749158,
+      "netFlow1d": 0.27939252,
+      "price": 39.89
+    },
+    {
+      "name": "寒武纪",
+      "code": "sh688256",
+      "pct": 5.76,
+      "total5d": 4.9909924,
+      "netFlow1d": 1.15689496,
+      "price": 1156
+    },
+    {
+      "name": "中瓷电子",
+      "code": "sz003031",
+      "pct": 10,
+      "total5d": 4.88941301,
+      "netFlow1d": 3.12119018,
+      "price": 143.09
+    },
+    {
+      "name": "炬光科技",
+      "code": "sh688167",
+      "pct": 7.47,
+      "total5d": 4.13631669,
+      "netFlow1d": 3.05433097,
+      "price": 291.2
+    },
+    {
+      "name": "交通银行",
+      "code": "sh601328",
+      "pct": 0.29,
+      "total5d": 3.85788202,
+      "netFlow1d": 0.5462014,
+      "price": 6.9
+    },
+    {
+      "name": "中材科技",
+      "code": "sz002080",
+      "pct": 3.45,
+      "total5d": 3.66407759,
+      "netFlow1d": 1.67110144,
+      "price": 62
+    },
+    {
+      "name": "TCL中环",
+      "code": "sz002129",
+      "pct": 3.1,
+      "total5d": 3.56944686,
+      "netFlow1d": 1.74739344,
+      "price": 9.63
+    },
+    {
+      "name": "中石科技",
+      "code": "sz300684",
+      "pct": 20,
+      "total5d": 3.44934792,
+      "netFlow1d": 0.93983547,
+      "price": 80.83
+    },
+    {
+      "name": "中国石油",
+      "code": "sh601857",
+      "pct": 0.09,
+      "total5d": 2.16700537,
+      "netFlow1d": 0.3531488,
+      "price": 10.67
+    },
+    {
+      "name": "陇神戎发",
+      "code": "sz300534",
+      "pct": 7.04,
+      "total5d": 2.01300167,
+      "netFlow1d": 0.21991995,
+      "price": 20.23
+    },
+    {
+      "name": "经纬辉开",
+      "code": "sz300120",
+      "pct": 3.13,
+      "total5d": 1.76041019,
+      "netFlow1d": 1.2296842,
+      "price": 9.55
+    },
+    {
+      "name": "博济医药",
+      "code": "sz300404",
+      "pct": 1.5,
+      "total5d": 1.53487352,
+      "netFlow1d": 0.41483438,
+      "price": 17.6
+    },
+    {
+      "name": "通威股份",
+      "code": "sh600438",
+      "pct": 0.86,
+      "total5d": 1.50760944,
+      "netFlow1d": 0.04526824,
+      "price": 12.91
+    },
+    {
+      "name": "金博股份",
+      "code": "sh688598",
+      "pct": 4,
+      "total5d": 1.44010933,
+      "netFlow1d": 0.00914019,
+      "price": 38.5
+    },
+    {
+      "name": "华宏科技",
+      "code": "sz002645",
+      "pct": -1.82,
+      "total5d": 1.30485055,
+      "netFlow1d": 1.04749445,
+      "price": 21.09
+    },
+    {
+      "name": "近岸蛋白",
+      "code": "sh688137",
+      "pct": -1.65,
+      "total5d": 1.29406992,
+      "netFlow1d": 0.00129122,
+      "price": 68.43
+    },
+    {
+      "name": "华钰矿业",
+      "code": "sh601020",
+      "pct": 0.68,
+      "total5d": 1.14024207,
+      "netFlow1d": 0.07294392,
+      "price": 22.09
+    },
+    {
+      "name": "三力制药",
+      "code": "sh603439",
+      "pct": -1.63,
+      "total5d": 1.09027933,
+      "netFlow1d": 0.2496174,
+      "price": 13.31
+    }
+  ],
+  "lhbData": [
+    {
+      "rank": 1,
+      "name": "炬光科技",
+      "code": "sh688167",
+      "pct": 5.9,
+      "netBuy": 0,
+      "days": 3
+    },
+    {
+      "rank": 2,
+      "name": "中国稀土",
+      "code": "sz000831",
+      "pct": 10,
+      "netBuy": 2.28,
+      "days": 1
+    },
+    {
+      "rank": 3,
+      "name": "网宿科技",
+      "code": "sz300017",
+      "pct": 20.01,
+      "netBuy": 1.45,
+      "days": 1
+    },
+    {
+      "rank": 4,
+      "name": "博济医药",
+      "code": "sz300404",
+      "pct": 20,
+      "netBuy": 1.7,
+      "days": 3
+    },
+    {
+      "rank": 5,
+      "name": "托伦斯",
+      "code": "sz301583",
+      "pct": 4.35,
+      "netBuy": 1.45,
+      "days": 1
+    },
+    {
+      "rank": 6,
+      "name": "中瓷电子",
+      "code": "sz003031",
+      "pct": 10,
+      "netBuy": 9623.08,
+      "days": 1
+    },
+    {
+      "rank": 7,
+      "name": "北京文化",
+      "code": "sz000802",
+      "pct": -5.43,
+      "netBuy": 1.13,
+      "days": 1
+    },
+    {
+      "rank": 8,
+      "name": "陇神戎发",
+      "code": "sz300534",
+      "pct": -0.11,
+      "netBuy": 2.06,
+      "days": 1
+    },
+    {
+      "rank": 9,
+      "name": "经纬辉开",
+      "code": "sz300120",
+      "pct": 19.95,
+      "netBuy": 5661.36,
+      "days": 3
+    },
+    {
+      "rank": 12,
+      "name": "近岸蛋白",
+      "code": "sh688137",
+      "pct": 8.72,
+      "netBuy": 0,
+      "days": 3
+    }
+  ],
+  "techIndicators": {
+    "macdDif": -4.68,
+    "macdDea": -22.33,
+    "macdHist": 35.29,
+    "kdjK": 80.72,
+    "kdjD": 81.6,
+    "kdjJ": 78.97,
+    "rsi6": 57.55,
+    "rsi12": 52.85,
+    "rsi24": 48.83,
+    "ma5": 3940.3,
+    "ma20": 3870.39,
+    "bollUp": 3979.98
   },
-  "recommendations": null,
-  "review": null
+  "indexChart": {
+    "daily": [
+      {
+        "date": "2026-02-24",
+        "open": 4129.13,
+        "close": 4117.41,
+        "high": 4131.55,
+        "low": 4105.94,
+        "volume": 5663222,
+        "amount": 938611380000
+      },
+      {
+        "date": "2026-02-25",
+        "open": 4123.78,
+        "close": 4147.23,
+        "high": 4167.84,
+        "low": 4122.7,
+        "volume": 7247872,
+        "amount": 1085969560000
+      },
+      {
+        "date": "2026-02-26",
+        "open": 4151.07,
+        "close": 4146.63,
+        "high": 4152.19,
+        "low": 4127.15,
+        "volume": 6517028,
+        "amount": 1067198720000
+      },
+      {
+        "date": "2026-02-27",
+        "open": 4128.9,
+        "close": 4162.88,
+        "high": 4166.23,
+        "low": 4128.36,
+        "volume": 6820476,
+        "amount": 1072367830000
+      },
+      {
+        "date": "2026-03-02",
+        "open": 4151.8,
+        "close": 4182.59,
+        "high": 4188.77,
+        "low": 4131.37,
+        "volume": 8615792,
+        "amount": 1345892470000
+      },
+      {
+        "date": "2026-03-03",
+        "open": 4189.41,
+        "close": 4122.68,
+        "high": 4197.23,
+        "low": 4116.01,
+        "volume": 9211392,
+        "amount": 1425790200000
+      },
+      {
+        "date": "2026-03-04",
+        "open": 4087.63,
+        "close": 4082.47,
+        "high": 4106.04,
+        "low": 4055.41,
+        "volume": 7651695,
+        "amount": 1113081990000
+      },
+      {
+        "date": "2026-03-05",
+        "open": 4109.78,
+        "close": 4108.57,
+        "high": 4125.62,
+        "low": 4090.62,
+        "volume": 6897465,
+        "amount": 1068043730000
+      },
+      {
+        "date": "2026-03-06",
+        "open": 4085.9,
+        "close": 4124.19,
+        "high": 4129.46,
+        "low": 4085.9,
+        "volume": 6467658,
+        "amount": 978805930000
+      },
+      {
+        "date": "2026-03-09",
+        "open": 4098.7,
+        "close": 4096.6,
+        "high": 4106.53,
+        "low": 4052.55,
+        "volume": 7978036,
+        "amount": 1194106190000
+      },
+      {
+        "date": "2026-03-10",
+        "open": 4098.59,
+        "close": 4123.14,
+        "high": 4123.96,
+        "low": 4098.59,
+        "volume": 6749222,
+        "amount": 1036427210000
+      },
+      {
+        "date": "2026-03-11",
+        "open": 4123.67,
+        "close": 4133.43,
+        "high": 4135.84,
+        "low": 4112.8,
+        "volume": 7077272,
+        "amount": 1063600870000
+      },
+      {
+        "date": "2026-03-12",
+        "open": 4133.2,
+        "close": 4129.1,
+        "high": 4141.65,
+        "low": 4103.16,
+        "volume": 7861512,
+        "amount": 1078215330000
+      },
+      {
+        "date": "2026-03-13",
+        "open": 4117.57,
+        "close": 4095.45,
+        "high": 4134.08,
+        "low": 4086.85,
+        "volume": 7920548,
+        "amount": 1063918170000
+      },
+      {
+        "date": "2026-03-16",
+        "open": 4092.25,
+        "close": 4084.79,
+        "high": 4096.13,
+        "low": 4048.09,
+        "volume": 7322271,
+        "amount": 1037223830000
+      },
+      {
+        "date": "2026-03-17",
+        "open": 4086.3,
+        "close": 4049.91,
+        "high": 4108.4,
+        "low": 4049.58,
+        "volume": 6787712,
+        "amount": 951228130000
+      },
+      {
+        "date": "2026-03-18",
+        "open": 4053.31,
+        "close": 4062.98,
+        "high": 4065.37,
+        "low": 4023.03,
+        "volume": 6238731,
+        "amount": 876327490000
+      },
+      {
+        "date": "2026-03-19",
+        "open": 4028.54,
+        "close": 4006.55,
+        "high": 4042.02,
+        "low": 3994.17,
+        "volume": 6672554,
+        "amount": 935264960000
+      },
+      {
+        "date": "2026-03-20",
+        "open": 4004.57,
+        "close": 3957.05,
+        "high": 4022.7,
+        "low": 3955.71,
+        "volume": 6667984,
+        "amount": 964863110000
+      },
+      {
+        "date": "2026-03-23",
+        "open": 3904.95,
+        "close": 3813.28,
+        "high": 3906.62,
+        "low": 3794.68,
+        "volume": 8047389,
+        "amount": 1086248290000
+      },
+      {
+        "date": "2026-03-24",
+        "open": 3849.63,
+        "close": 3881.28,
+        "high": 3881.42,
+        "low": 3807.99,
+        "volume": 6806220,
+        "amount": 931418840000
+      },
+      {
+        "date": "2026-03-25",
+        "open": 3892.27,
+        "close": 3931.84,
+        "high": 3933.06,
+        "low": 3891.82,
+        "volume": 6883436,
+        "amount": 967854260000
+      },
+      {
+        "date": "2026-03-26",
+        "open": 3924.96,
+        "close": 3889.08,
+        "high": 3937.1,
+        "low": 3880.57,
+        "volume": 6159740,
+        "amount": 848361340000
+      },
+      {
+        "date": "2026-03-27",
+        "open": 3852.09,
+        "close": 3913.72,
+        "high": 3924.11,
+        "low": 3852.09,
+        "volume": 5613430,
+        "amount": 799696430000
+      },
+      {
+        "date": "2026-03-30",
+        "open": 3884.28,
+        "close": 3923.29,
+        "high": 3924.29,
+        "low": 3872.78,
+        "volume": 5955895,
+        "amount": 839822430000
+      },
+      {
+        "date": "2026-03-31",
+        "open": 3924.07,
+        "close": 3891.86,
+        "high": 3948.81,
+        "low": 3891.86,
+        "volume": 6067050,
+        "amount": 891945340000
+      },
+      {
+        "date": "2026-04-01",
+        "open": 3939.57,
+        "close": 3948.55,
+        "high": 3955.94,
+        "low": 3929.92,
+        "volume": 5646116,
+        "amount": 897278210000
+      },
+      {
+        "date": "2026-04-02",
+        "open": 3940.8,
+        "close": 3919.29,
+        "high": 3952.58,
+        "low": 3900.12,
+        "volume": 5442128,
+        "amount": 811896570000
+      },
+      {
+        "date": "2026-04-03",
+        "open": 3927.59,
+        "close": 3880.1,
+        "high": 3929.53,
+        "low": 3871.3,
+        "volume": 4926991,
+        "amount": 713830330000
+      },
+      {
+        "date": "2026-04-07",
+        "open": 3884.15,
+        "close": 3890.16,
+        "high": 3902.61,
+        "low": 3875.68,
+        "volume": 4736151,
+        "amount": 723905840000
+      },
+      {
+        "date": "2026-04-08",
+        "open": 3930.25,
+        "close": 3995,
+        "high": 3995,
+        "low": 3926.25,
+        "volume": 6441354,
+        "amount": 1074211700000
+      },
+      {
+        "date": "2026-04-09",
+        "open": 3967.63,
+        "close": 3966.17,
+        "high": 3979.13,
+        "low": 3955.25,
+        "volume": 5415698,
+        "amount": 902481840000
+      },
+      {
+        "date": "2026-04-10",
+        "open": 3985.46,
+        "close": 3986.22,
+        "high": 4011.02,
+        "low": 3979.81,
+        "volume": 5464155,
+        "amount": 955664110000
+      },
+      {
+        "date": "2026-04-13",
+        "open": 3971.2,
+        "close": 3988.56,
+        "high": 3991.26,
+        "low": 3966.2,
+        "volume": 5457818,
+        "amount": 919436480000
+      },
+      {
+        "date": "2026-04-14",
+        "open": 4006.73,
+        "close": 4026.63,
+        "high": 4026.63,
+        "low": 3992.41,
+        "volume": 5702590,
+        "amount": 998435130000
+      },
+      {
+        "date": "2026-04-15",
+        "open": 4039.47,
+        "close": 4027.21,
+        "high": 4050.62,
+        "low": 4020.9,
+        "volume": 5694586,
+        "amount": 1028851870000
+      },
+      {
+        "date": "2026-04-16",
+        "open": 4030.14,
+        "close": 4055.55,
+        "high": 4057.83,
+        "low": 4028.91,
+        "volume": 5458770,
+        "amount": 976565490000
+      },
+      {
+        "date": "2026-04-17",
+        "open": 4043.38,
+        "close": 4051.43,
+        "high": 4058.6,
+        "low": 4038.43,
+        "volume": 5487914,
+        "amount": 1013520660000
+      },
+      {
+        "date": "2026-04-20",
+        "open": 4053.37,
+        "close": 4082.13,
+        "high": 4083.19,
+        "low": 4051.69,
+        "volume": 5898414,
+        "amount": 1084578010000
+      },
+      {
+        "date": "2026-04-21",
+        "open": 4075.85,
+        "close": 4085.08,
+        "high": 4086.64,
+        "low": 4062.13,
+        "volume": 5766895,
+        "amount": 1033349020000
+      },
+      {
+        "date": "2026-04-22",
+        "open": 4074.81,
+        "close": 4106.26,
+        "high": 4106.84,
+        "low": 4074.68,
+        "volume": 5824663,
+        "amount": 1093625890000
+      },
+      {
+        "date": "2026-04-23",
+        "open": 4110.79,
+        "close": 4093.25,
+        "high": 4114.84,
+        "low": 4070.46,
+        "volume": 6711661,
+        "amount": 1234396210000
+      },
+      {
+        "date": "2026-04-24",
+        "open": 4081.03,
+        "close": 4079.9,
+        "high": 4092.61,
+        "low": 4061.15,
+        "volume": 6050318,
+        "amount": 1143000200000
+      },
+      {
+        "date": "2026-04-27",
+        "open": 4074.81,
+        "close": 4086.34,
+        "high": 4092.83,
+        "low": 4071.08,
+        "volume": 5899509,
+        "amount": 1136051920000
+      },
+      {
+        "date": "2026-04-28",
+        "open": 4076.14,
+        "close": 4078.64,
+        "high": 4090.2,
+        "low": 4062.87,
+        "volume": 6005075,
+        "amount": 1113955560000
+      },
+      {
+        "date": "2026-04-29",
+        "open": 4061.82,
+        "close": 4107.51,
+        "high": 4112.15,
+        "low": 4061.82,
+        "volume": 6142215,
+        "amount": 1126615370000
+      },
+      {
+        "date": "2026-04-30",
+        "open": 4107.3,
+        "close": 4112.16,
+        "high": 4118.76,
+        "low": 4100.97,
+        "volume": 6569127,
+        "amount": 1276194740000
+      },
+      {
+        "date": "2026-05-06",
+        "open": 4135.45,
+        "close": 4160.17,
+        "high": 4166.15,
+        "low": 4129.91,
+        "volume": 7011775,
+        "amount": 1465903190000
+      },
+      {
+        "date": "2026-05-07",
+        "open": 4168.45,
+        "close": 4180.09,
+        "high": 4180.21,
+        "low": 4163.14,
+        "volume": 6855742,
+        "amount": 1359099510000
+      },
+      {
+        "date": "2026-05-08",
+        "open": 4163.85,
+        "close": 4179.95,
+        "high": 4183.06,
+        "low": 4154.25,
+        "volume": 6970191,
+        "amount": 1331673070000
+      },
+      {
+        "date": "2026-05-11",
+        "open": 4201.35,
+        "close": 4225.02,
+        "high": 4229.58,
+        "low": 4186.08,
+        "volume": 7627363,
+        "amount": 1584366750000
+      },
+      {
+        "date": "2026-05-12",
+        "open": 4229.28,
+        "close": 4214.49,
+        "high": 4230.18,
+        "low": 4199.34,
+        "volume": 7189840,
+        "amount": 1465272590000
+      },
+      {
+        "date": "2026-05-13",
+        "open": 4192.31,
+        "close": 4242.57,
+        "high": 4245.07,
+        "low": 4192.31,
+        "volume": 7050187,
+        "amount": 1447463950000
+      },
+      {
+        "date": "2026-05-14",
+        "open": 4256.16,
+        "close": 4177.92,
+        "high": 4258.86,
+        "low": 4177.92,
+        "volume": 7642350,
+        "amount": 1498116800000
+      },
+      {
+        "date": "2026-05-15",
+        "open": 4174.18,
+        "close": 4135.39,
+        "high": 4191.81,
+        "low": 4114.09,
+        "volume": 7331624,
+        "amount": 1519240030000
+      },
+      {
+        "date": "2026-05-18",
+        "open": 4120.14,
+        "close": 4131.53,
+        "high": 4145.66,
+        "low": 4108.6,
+        "volume": 6272331,
+        "amount": 1315084200000
+      },
+      {
+        "date": "2026-05-19",
+        "open": 4122.96,
+        "close": 4169.54,
+        "high": 4170.29,
+        "low": 4107.99,
+        "volume": 6176111,
+        "amount": 1306522480000
+      },
+      {
+        "date": "2026-05-20",
+        "open": 4152.7,
+        "close": 4162.18,
+        "high": 4169.85,
+        "low": 4139.97,
+        "volume": 6241520,
+        "amount": 1358926940000
+      },
+      {
+        "date": "2026-05-21",
+        "open": 4174.38,
+        "close": 4077.28,
+        "high": 4199.53,
+        "low": 4074.22,
+        "volume": 7272187,
+        "amount": 1595726690000
+      },
+      {
+        "date": "2026-05-22",
+        "open": 4096.17,
+        "close": 4112.9,
+        "high": 4120.09,
+        "low": 4067.75,
+        "volume": 5894596,
+        "amount": 1285847520000
+      },
+      {
+        "date": "2026-05-25",
+        "open": 4126.34,
+        "close": 4152.57,
+        "high": 4153.88,
+        "low": 4119.8,
+        "volume": 6159309,
+        "amount": 1445655380000
+      },
+      {
+        "date": "2026-05-26",
+        "open": 4137.32,
+        "close": 4145.37,
+        "high": 4150.29,
+        "low": 4104.46,
+        "volume": 6547778,
+        "amount": 1461685380000
+      },
+      {
+        "date": "2026-05-27",
+        "open": 4138.81,
+        "close": 4093.73,
+        "high": 4153.56,
+        "low": 4077.62,
+        "volume": 6604674,
+        "amount": 1473449050000
+      },
+      {
+        "date": "2026-05-28",
+        "open": 4080.3,
+        "close": 4098.64,
+        "high": 4110.78,
+        "low": 4055.83,
+        "volume": 6211800,
+        "amount": 1361325730000
+      },
+      {
+        "date": "2026-05-29",
+        "open": 4110.52,
+        "close": 4068.57,
+        "high": 4112.96,
+        "low": 4055.89,
+        "volume": 7315977,
+        "amount": 1532067350000
+      },
+      {
+        "date": "2026-06-01",
+        "open": 4067.16,
+        "close": 4057.74,
+        "high": 4093.04,
+        "low": 4045.69,
+        "volume": 6760258,
+        "amount": 1319801910000
+      },
+      {
+        "date": "2026-06-02",
+        "open": 4061.46,
+        "close": 4075.1,
+        "high": 4089.57,
+        "low": 4032.58,
+        "volume": 6422447,
+        "amount": 1280966180000
+      },
+      {
+        "date": "2026-06-03",
+        "open": 4068.34,
+        "close": 4083.97,
+        "high": 4107.05,
+        "low": 4059.91,
+        "volume": 6684526,
+        "amount": 1429755840000
+      },
+      {
+        "date": "2026-06-04",
+        "open": 4053.67,
+        "close": 4057.78,
+        "high": 4080.72,
+        "low": 4043.43,
+        "volume": 6211948,
+        "amount": 1274652180000
+      },
+      {
+        "date": "2026-06-05",
+        "open": 4044.83,
+        "close": 4027.74,
+        "high": 4078.93,
+        "low": 4015.06,
+        "volume": 6629186,
+        "amount": 1363887870000
+      },
+      {
+        "date": "2026-06-08",
+        "open": 3938.71,
+        "close": 3959.34,
+        "high": 4007.49,
+        "low": 3927.85,
+        "volume": 6592936,
+        "amount": 1267277240000
+      },
+      {
+        "date": "2026-06-09",
+        "open": 3977.54,
+        "close": 4010.03,
+        "high": 4010.87,
+        "low": 3955.91,
+        "volume": 5765701,
+        "amount": 1173088930000
+      },
+      {
+        "date": "2026-06-10",
+        "open": 3985.12,
+        "close": 3993.23,
+        "high": 4006.31,
+        "low": 3963.44,
+        "volume": 5986947,
+        "amount": 1227070070000
+      },
+      {
+        "date": "2026-06-11",
+        "open": 3979.71,
+        "close": 3987.01,
+        "high": 3997.48,
+        "low": 3958.44,
+        "volume": 5685452,
+        "amount": 1185554610000
+      },
+      {
+        "date": "2026-06-12",
+        "open": 4017.86,
+        "close": 4031.51,
+        "high": 4060.27,
+        "low": 4008.18,
+        "volume": 7431311,
+        "amount": 1537401520000
+      },
+      {
+        "date": "2026-06-15",
+        "open": 4053.58,
+        "close": 4096.47,
+        "high": 4097.17,
+        "low": 4051.07,
+        "volume": 6789078,
+        "amount": 1403586230000
+      },
+      {
+        "date": "2026-06-16",
+        "open": 4094.21,
+        "close": 4091.89,
+        "high": 4103.93,
+        "low": 4077.87,
+        "volume": 6156683,
+        "amount": 1369612990000
+      },
+      {
+        "date": "2026-06-17",
+        "open": 4074.29,
+        "close": 4108.08,
+        "high": 4109.96,
+        "low": 4073.73,
+        "volume": 6080774,
+        "amount": 1403145910000
+      },
+      {
+        "date": "2026-06-18",
+        "open": 4094.23,
+        "close": 4090.48,
+        "high": 4117.45,
+        "low": 4080.29,
+        "volume": 6581161,
+        "amount": 1560473970000
+      },
+      {
+        "date": "2026-06-22",
+        "open": 4093.95,
+        "close": 4163.1,
+        "high": 4164.42,
+        "low": 4070.17,
+        "volume": 7436994,
+        "amount": 1704000420000
+      },
+      {
+        "date": "2026-06-23",
+        "open": 4153.59,
+        "close": 4106.25,
+        "high": 4175.35,
+        "low": 4085.59,
+        "volume": 7090039,
+        "amount": 1594542360000
+      },
+      {
+        "date": "2026-06-24",
+        "open": 4090.1,
+        "close": 4110.81,
+        "high": 4117.28,
+        "low": 4075.49,
+        "volume": 6445275,
+        "amount": 1514193290000
+      },
+      {
+        "date": "2026-06-25",
+        "open": 4103.48,
+        "close": 4120.28,
+        "high": 4133.1,
+        "low": 4093.01,
+        "volume": 6704599,
+        "amount": 1618996560000
+      },
+      {
+        "date": "2026-06-26",
+        "open": 4098.69,
+        "close": 4027.26,
+        "high": 4099.78,
+        "low": 4007.86,
+        "volume": 6601087,
+        "amount": 1621195710000
+      },
+      {
+        "date": "2026-06-29",
+        "open": 4026.69,
+        "close": 4073.9,
+        "high": 4075.33,
+        "low": 3992.55,
+        "volume": 6591999,
+        "amount": 1666220370000
+      },
+      {
+        "date": "2026-06-30",
+        "open": 4058.17,
+        "close": 4094.4,
+        "high": 4097.42,
+        "low": 4052.17,
+        "volume": 5984122,
+        "amount": 1530325960000
+      },
+      {
+        "date": "2026-07-01",
+        "open": 4090.76,
+        "close": 4112.45,
+        "high": 4143.31,
+        "low": 4087.54,
+        "volume": 6723318,
+        "amount": 1698487570000
+      },
+      {
+        "date": "2026-07-02",
+        "open": 4054.09,
+        "close": 4028.9,
+        "high": 4093.68,
+        "low": 4019.21,
+        "volume": 6562336,
+        "amount": 1577183730000
+      },
+      {
+        "date": "2026-07-03",
+        "open": 4031.34,
+        "close": 4043.64,
+        "high": 4073.88,
+        "low": 4027.26,
+        "volume": 6020097,
+        "amount": 1465563100000
+      },
+      {
+        "date": "2026-07-06",
+        "open": 4059.19,
+        "close": 4041.24,
+        "high": 4060.07,
+        "low": 4005.41,
+        "volume": 5903649,
+        "amount": 1432112820000
+      },
+      {
+        "date": "2026-07-07",
+        "open": 4019.49,
+        "close": 3990.24,
+        "high": 4028.51,
+        "low": 3971.71,
+        "volume": 5144531,
+        "amount": 1196371090000
+      },
+      {
+        "date": "2026-07-08",
+        "open": 3996.81,
+        "close": 3970.88,
+        "high": 4016.03,
+        "low": 3967.91,
+        "volume": 4962294,
+        "amount": 1192355800000
+      },
+      {
+        "date": "2026-07-09",
+        "open": 3977.55,
+        "close": 4036.59,
+        "high": 4040.54,
+        "low": 3938.88,
+        "volume": 5530640,
+        "amount": 1364176550000
+      },
+      {
+        "date": "2026-07-10",
+        "open": 4031.54,
+        "close": 3996.16,
+        "high": 4074.83,
+        "low": 3995.81,
+        "volume": 6274501,
+        "amount": 1563108690000
+      },
+      {
+        "date": "2026-07-13",
+        "open": 3966.02,
+        "close": 3913.79,
+        "high": 3983.05,
+        "low": 3900.67,
+        "volume": 5909074,
+        "amount": 1334871930000
+      },
+      {
+        "date": "2026-07-14",
+        "open": 3909.27,
+        "close": 3967.13,
+        "high": 3967.13,
+        "low": 3869.3,
+        "volume": 5799821,
+        "amount": 1271796840000
+      },
+      {
+        "date": "2026-07-15",
+        "open": 3963.73,
+        "close": 3955.58,
+        "high": 3981.67,
+        "low": 3943.7,
+        "volume": 5762095,
+        "amount": 1226298270000
+      },
+      {
+        "date": "2026-07-16",
+        "open": 3912.38,
+        "close": 3882.41,
+        "high": 3940.45,
+        "low": 3867.6,
+        "volume": 5352819,
+        "amount": 1124208170000
+      },
+      {
+        "date": "2026-07-17",
+        "open": 3865.32,
+        "close": 3764.15,
+        "high": 3869.21,
+        "low": 3745.17,
+        "volume": 6504510,
+        "amount": 1246445450000
+      },
+      {
+        "date": "2026-07-20",
+        "open": 3791.66,
+        "close": 3796.28,
+        "high": 3831.66,
+        "low": 3741.11,
+        "volume": 7092341,
+        "amount": 1294651900000
+      },
+      {
+        "date": "2026-07-21",
+        "open": 3812.16,
+        "close": 3864.37,
+        "high": 3864.6,
+        "low": 3743.36,
+        "volume": 7350219,
+        "amount": 1396517620000
+      },
+      {
+        "date": "2026-07-22",
+        "open": 3839.67,
+        "close": 3867.03,
+        "high": 3884.44,
+        "low": 3839.67,
+        "volume": 6142552,
+        "amount": 1258148130000
+      },
+      {
+        "date": "2026-07-23",
+        "open": 3868.09,
+        "close": 3876.78,
+        "high": 3878.83,
+        "low": 3851.71,
+        "volume": 5621226,
+        "amount": 1025875520000
+      },
+      {
+        "date": "2026-07-24",
+        "open": 3853.63,
+        "close": 3814.2,
+        "high": 3861.04,
+        "low": 3808.64,
+        "volume": 5082039,
+        "amount": 915366400000
+      },
+      {
+        "date": "2026-07-27",
+        "open": 3808.9,
+        "close": 3858.25,
+        "high": 3858.31,
+        "low": 3793.45,
+        "volume": 5048795,
+        "amount": 1031312140000
+      },
+      {
+        "date": "2026-07-28",
+        "open": 3823.13,
+        "close": 3813.31,
+        "high": 3844.01,
+        "low": 3797.37,
+        "volume": 4948291,
+        "amount": 949683080000
+      },
+      {
+        "date": "2026-07-29",
+        "open": 3823.29,
+        "close": 3828.47,
+        "high": 3845.77,
+        "low": 3782.48,
+        "volume": 5712264,
+        "amount": 1087407760000
+      },
+      {
+        "date": "2026-07-30",
+        "open": 3812.11,
+        "close": 3804.69,
+        "high": 3839.34,
+        "low": 3767.5,
+        "volume": 5922989,
+        "amount": 1106477270000
+      },
+      {
+        "date": "2026-07-31",
+        "open": 3833.54,
+        "close": 3832.26,
+        "high": 3847.09,
+        "low": 3822.37,
+        "volume": 5975294,
+        "amount": 1187681550000
+      },
+      {
+        "date": "2026-08-03",
+        "open": 3812.61,
+        "close": 3809.66,
+        "high": 3827.64,
+        "low": 3797.64,
+        "volume": 5245170,
+        "amount": 952256890000
+      },
+      {
+        "date": "2026-08-04",
+        "open": 3816.37,
+        "close": 3822.28,
+        "high": 3831.94,
+        "low": 3799.52,
+        "volume": 5403249,
+        "amount": 1008382540000
+      },
+      {
+        "date": "2026-08-05",
+        "open": 3815.12,
+        "close": 3878.43,
+        "high": 3884.4,
+        "low": 3815.12,
+        "volume": 5921551,
+        "amount": 1208723020000
+      },
+      {
+        "date": "2026-08-06",
+        "open": 3864.27,
+        "close": 3900.35,
+        "high": 3902.05,
+        "low": 3864.27,
+        "volume": 5885553,
+        "amount": 1166818680000
+      },
+      {
+        "date": "2026-08-07",
+        "open": 3896.49,
+        "close": 3940.04,
+        "high": 3940.93,
+        "low": 3885.62,
+        "volume": 5649886,
+        "amount": 1209543570000
+      },
+      {
+        "date": "2026-08-10",
+        "open": 3943.82,
+        "close": 3966.59,
+        "high": 3967.59,
+        "low": 3938.63,
+        "volume": 5421181,
+        "amount": 1166893280000
+      },
+      {
+        "date": "2026-08-11",
+        "open": 3950.71,
+        "close": 3934.09,
+        "high": 3966.39,
+        "low": 3930.64,
+        "volume": 5294909,
+        "amount": 1066737090000
+      },
+      {
+        "date": "2026-08-12",
+        "open": 3933.55,
+        "close": 3946.68,
+        "high": 3950.62,
+        "low": 3927.55,
+        "volume": 5032570,
+        "amount": 986122390000
+      },
+      {
+        "date": "2026-08-13",
+        "open": 3957.16,
+        "close": 3926.96,
+        "high": 3968.48,
+        "low": 3924.64,
+        "volume": 5727937,
+        "amount": 1164203070000
+      },
+      {
+        "date": "2026-08-14",
+        "open": 3930.02,
+        "close": 3927.18,
+        "high": 3932.64,
+        "low": 3903.7,
+        "volume": 4995256,
+        "amount": 990371920000
+      },
+      {
+        "date": "2026-08-17",
+        "open": 3930.1,
+        "close": 3982.65,
+        "high": 3983.51,
+        "low": 3924.47,
+        "volume": 489834027,
+        "amount": 1112818620627
+      }
+    ],
+    "quote": {
+      "date": "2026-08-17",
+      "close": 3982.65,
+      "prevClose": 3927.18,
+      "change": 55.47,
+      "pct": 1.41,
+      "open": 3930.1,
+      "high": 3983.51,
+      "low": 3924.47,
+      "amount": 11128.18620627
+    }
+  },
+  "recommendations": [
+    {
+      "name": "光迅科技",
+      "code": "sz002281",
+      "price": 199.75,
+      "strategy": "等待回踩确认后分批关注",
+      "stopLoss": 189.8,
+      "target": 215.7,
+      "reason": "通信设备为今日强势主线，收涨4.30%，当日主力净流入约5.04亿元；MACD低位金叉且MA5上穿MA10。股价已明显拉升，不追高，等待回踩承接确认。",
+      "recommendDate": "2026-08-17"
+    },
+    {
+      "name": "圣邦股份",
+      "code": "sz300661",
+      "price": 123.24,
+      "strategy": "缩量回踩时分批关注",
+      "stopLoss": 117.1,
+      "target": 133.1,
+      "reason": "近5日主力净流入约5.93亿元、当日仍净流入约0.62亿元，资金连续性较好；电子板块强势，股价当日仅涨0.20%，相较高位科技股追涨风险更低。",
+      "recommendDate": "2026-08-17"
+    },
+    {
+      "name": "中材科技",
+      "code": "sz002080",
+      "price": 62,
+      "strategy": "回踩5日线企稳后关注",
+      "stopLoss": 58.9,
+      "target": 67,
+      "reason": "当日主力净流入约1.67亿元、近5日约3.66亿元，收涨3.45%；MACD低位金叉并形成均线转强信号，资金与技术面共振，避免开盘急拉时追入。",
+      "recommendDate": "2026-08-17"
+    }
+  ],
+  "review": null,
+  "recommendationUpdateTime": "2026-08-17T07:27:23.206Z"
 };
 
 // ===== State =====
